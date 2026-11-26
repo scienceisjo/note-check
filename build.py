@@ -1,0 +1,58 @@
+"""쌤 노트 채점 — 한 파일로 묶기.
+    python build.py
+src/app.html(화면) + src/content.js(단원 내용) + font/NanumBaReunHiPi.ttf(쓰인 글자만 잘라 넣음)
+  → index.html     : 그대로 올리면 되는 완성 파일(GitHub Pages 등)
+  → artifact.html  : 머리·몸통 꼬리표 없는 판(Claude 아티팩트로 올릴 때)
+내용을 고치거나 단원을 더하면 다시 돌린다(새 글자가 글꼴에 들어가야 한다).
+글꼴: 네이버 나눔손글씨 바른히피 — font/NanumBaReunHiPi_README.md
+"""
+import base64, io, pathlib, re, sys
+from fontTools import subset
+from fontTools.ttLib import TTFont
+
+sys.stdout.reconfigure(encoding='utf-8')
+HERE = pathlib.Path(__file__).resolve().parent
+app = (HERE / 'src' / 'app.html').read_text(encoding='utf-8')
+content = (HERE / 'src' / 'content.js').read_text(encoding='utf-8')
+
+# 1) 내용 점검: 중괄호 짝, 정답·오답 개수, 같은 말 겹침
+bad = []
+for m in re.finditer(r"'([^'\n]*\{[^'\n]*)'", content):
+    line = m.group(1)
+    slots = re.findall(r'\{([^}]*)\}', line)
+    if len(slots) != 1 or line.count('{') != 1 or line.count('}') != 1:
+        bad.append(('중괄호는 한 줄에 하나', line)); continue
+    alts = slots[0].split('|')
+    if len(alts) < 2 or any(not a.strip() for a in alts) or len(set(alts)) != len(alts):
+        bad.append(('정답|오답 꼴이 아님', line))
+if bad:
+    for why, line in bad: print('고칠 줄:', why, '→', line)
+    sys.exit(1)
+n_lines = len(re.findall(r"\{[^}]*\|[^}]*\}", content))
+
+# 2) 글꼴 자르기
+chars = set(app + content) | {chr(c) for c in range(0x20, 0x7f)} | set('0123456789')
+font = TTFont(HERE / 'font' / 'NanumBaReunHiPi.ttf')
+cmap = font.getBestCmap()
+have = sorted(c for c in chars if ord(c) in cmap and (not c.isspace() or c == ' '))
+miss = sorted(c for c in chars if ord(c) not in cmap and not c.isspace() and ord(c) > 0x7f)
+opt = subset.Options(); opt.flavor = 'woff2'; opt.layout_features = ['*']; opt.notdef_outline = True
+sub = subset.Subsetter(opt); sub.populate(unicodes=[ord(c) for c in have]); sub.subset(font)
+buf = io.BytesIO(); font.flavor = 'woff2'; font.save(buf)
+b64 = base64.b64encode(buf.getvalue()).decode()
+font_css = ("/* 네이버 나눔손글씨 바른히피에서 이 화면에 쓰인 글자만 잘라 넣었다(build.py). */\n"
+            f"@font-face{{font-family:'NoteHand';src:url(data:font/woff2;base64,{b64}) format('woff2');font-display:block}}")
+
+# 3) 묶기
+page = app.replace('/*__FONT__*/', font_css).replace('/*__CONTENT__*/', content)
+head, body = page.split('<!--BODY-->')
+(HERE / 'artifact.html').write_text(head + body, encoding='utf-8')
+full = ('<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
+        '<meta name="theme-color" content="#fffefc">\n'
+        '<meta property="og:title" content="쌤 노트 채점 · 전기와 자기">\n'
+        '<meta property="og:description" content="손글씨 단권화에 섞인 틀린 줄을 찾아 빨간 펜으로 고쳐요.">\n'
+        + head + '</head>\n<body>\n' + body.strip() + '\n</body>\n</html>\n')
+(HERE / 'index.html').write_text(full, encoding='utf-8')
+print(f'문제 줄 {n_lines}개 · 글자 {len(have)}개 → 글꼴 {len(buf.getvalue())/1024:.0f} KB · index.html {len(full.encode("utf-8"))/1024:.0f} KB')
+print('글꼴에 없는 글자(기본 글꼴로 보임):', ''.join(miss) or '없음')
