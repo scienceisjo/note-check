@@ -78,7 +78,8 @@ svg{display:block}
 .note .ref{margin:8px 0 2px 6px;padding:3px 8px;font-size:19px;color:var(--blue);border-left:2.5px solid var(--blue)}
 /* 문제 그림(src/figs.js) */
 .fig{margin:10px 0 2px;padding:0 4px}
-.fig svg{width:100%;max-width:330px;height:auto;margin:0 auto;overflow:visible}
+.fig svg{width:100%;max-width:330px;height:auto;max-height:236px;margin:0 auto;overflow:visible}
+.fig svg svg{overflow:hidden}
 .fig .k{fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .fig .kb{fill:none;stroke:var(--ink);stroke-width:4.2;stroke-linecap:round}
 .fig .kd{fill:none;stroke:var(--gray);stroke-width:1.2;stroke-dasharray:3 3}
@@ -126,7 +127,7 @@ svg{display:block}
 .time .sec{min-width:2.6em;text-align:right;font-variant-numeric:tabular-nums}
 .combo{height:30px;margin-top:6px;text-align:center;font-size:24px;color:var(--pen)}
 .combo.pop{animation:pop .22s ease-out}
-.deck{position:relative;flex:1;min-height:330px;max-height:420px;margin-top:4px}
+.deck{position:relative;flex:1;min-height:356px;max-height:430px;margin-top:4px}
 .deck::before,.deck::after{content:'';position:absolute;inset:0;background:var(--card);border:1.6px solid var(--ink);border-radius:var(--sketch)}
 .deck::before{transform:translate(5px,7px) rotate(1.6deg)}
 .deck::after{transform:translate(-3px,4px) rotate(-1.1deg)}
@@ -135,9 +136,10 @@ svg{display:block}
 .card .sec{font-size:21px;color:var(--green)}
 .card .ref{margin-top:8px;padding:2px 8px;font-size:18px;color:var(--blue);border-left:2.5px solid var(--blue)}
 .card .tx{margin:auto 0;padding:10px 0;font-size:31px;line-height:1.36}
-.card .fig{margin:8px 0 0}
-.card .fig svg{max-width:236px}
-.card.hasfig .tx{font-size:27px;padding:6px 0}
+.card .fig{margin:6px 0 0}
+.card .fig svg{max-width:270px;max-height:138px}
+.card.hasfig .tx{font-size:25px;padding:6px 0}
+.card.hasfig .ref{font-size:17px;margin-top:6px}
 .card .fb{font-size:21px;color:var(--pen)}
 .card.good .fb{color:var(--blue)}
 .card .why{font-size:21px}
@@ -401,18 +403,18 @@ svg{display:block}
     }).join('');
     $('#picks').innerHTML = chaps().map(function (c) {
       var n = LINES.filter(inCh(c.id)).length;
-      return '<button class="pick" data-ch="' + c.id + '" aria-pressed="' + (c.id === S.ch) + '"><span class="box">' + ICON.check + '</span><span class="pk-t">' + esc(c.name) + '</span><span class="pk-n">' + n + '문장</span></button>';
+      return '<button class="pick" data-ch="' + c.id + '" aria-pressed="' + (c.id === S.ch) + '"><span class="box">' + ICON.check + '</span><span class="pk-t">' + esc(c.name) + '</span><span class="pk-n">' + n + '문제</span></button>';
     }).join('');
     var bc = S.best[scopeKey() + '.catch'], bs = S.best[scopeKey() + '.swipe'];
     $('#bestCatch').textContent = bc ? '최고 ' + bc.found + '/' + bc.total : '';
-    $('#bestSwipe').textContent = bs ? '최고 ' + bs.score + '문장' : '';
+    $('#bestSwipe').textContent = bs ? '최고 ' + bs.score + '문제' : '';
     var w = LINES.filter(inCh(S.ch)).filter(function (l) { return S.weak[l.id]; }).length, b = $('#goWeak');
     b.hidden = !w; b.textContent = '헷갈린 설명 ' + w + '개만 다시 보기';
     $('#snd').textContent = S.sound ? '소리 켜짐' : '소리 꺼짐';
     var gl = $('#goRank'), bd = scopeKey(); gl.hidden = true;
     getBoard(bd).then(function (d) {
       if (scopeKey() !== bd) return;
-      gl.textContent = '이번 주 OX퀴즈 랭킹' + (d.top.length ? ' · 1위 ' + d.top[0].score + '문장' : ' · 아직 비어 있어요'); gl.hidden = false;
+      gl.textContent = '이번 주 OX퀴즈 랭킹' + (d.top.length ? ' · 1위 ' + d.top[0].score + '문제' : ' · 아직 비어 있어요'); gl.hidden = false;
     }).catch(function () {});
   }
   $('#units').addEventListener('click', function (e) {
@@ -557,7 +559,7 @@ svg{display:block}
     $('#sBar').style.transform = 'scaleX(' + (left / DUR) + ')';
     $('#sSec').textContent = Math.ceil(left / 1000) + '초';
     $('#sTime').classList.toggle('low', left <= 10000);
-    $('#sScore').textContent = G.score + '문장';
+    $('#sScore').textContent = G.score + '문제';
   }
   function setWait(w) { $('#ox').hidden = w; $('#oxGo').hidden = !w; }
   function nextCard() {
@@ -566,7 +568,7 @@ svg{display:block}
     G.card = { line: line, wrong: wrong, done: false, said: 0 };
     card.className = 'card' + (figHTML(line.sec) ? ' hasfig' : ''); card.style.cssText = '';
     card.innerHTML = '<p class="sec"><span class="hl-g">' + esc(line.sec.t) + '</span></p>' +
-      (figHTML(line.sec) || (line.sec.ref ? '<p class="ref">' + esc(line.sec.ref) + '</p>' : '')) +
+      (line.sec.ref ? '<p class="ref">' + esc(line.sec.ref) + '</p>' : '') + figHTML(line.sec) +
       '<p class="tx">' + lineHTML(line, wrong) + '</p><p class="fb" hidden></p>' +
       '<span class="st st-o">맞아요</span><span class="st st-x">틀려요</span>';
     void card.offsetWidth; card.classList.add('in');
@@ -620,7 +622,7 @@ svg{display:block}
     save();
     var acc = G.n ? G.score / G.n : 0, bd = G.key, sc = G.score, cb = G.maxCombo;
     showResult({
-      mode: '스피드 OX퀴즈', big: String(G.score), bigL: '맞힌 문장', isBest: isBest,
+      mode: '스피드 OX퀴즈', big: String(G.score), bigL: '맞힌 문제', isBest: isBest,
       stat: '최고 ' + G.maxCombo + '연속 · 정답률 ' + Math.round(acc * 100) + '%',
       say: !G.n ? '한 장도 안 넘겼어요.' : acc === 1 ? '하나도 안 틀렸어요.' : acc >= 0.9 ? '거의 안 틀렸어요.' : acc >= 0.7 ? '헷갈린 설명만 다시 봐요.' : '천천히 읽고 넘겨요.',
       review: G.review, again: startSwipe
@@ -781,9 +783,9 @@ svg{display:block}
     if (d.me) h += '<p class="rk-my">' + d.me.rank + '위 · ' + d.total + '명 중</p>';
     if (!d.top.length) h += '<p class="rk-empty">아직 아무도 없어요. 스피드 OX퀴즈를 하면 여기에 올라가요.</p>';
     else h += '<ol class="rk-list">' + d.top.map(function (r) {
-      return '<li' + (r.me ? ' class="me"' : '') + '><span class="rk-n">' + r.rank + '</span><span class="rk-nick"><span>' + esc(r.nick) + '</span></span><span class="rk-s">' + r.score + '문장</span></li>';
+      return '<li' + (r.me ? ' class="me"' : '') + '><span class="rk-n">' + r.rank + '</span><span class="rk-nick"><span>' + esc(r.nick) + '</span></span><span class="rk-s">' + r.score + '문제</span></li>';
     }).join('') + '</ol>';
-    return h + '<p class="rk-foot">스피드 OX퀴즈에서 맞힌 문장 수로 겨뤄요. 매주 월요일에 새로 시작해요.</p>';
+    return h + '<p class="rk-foot">스피드 OX퀴즈에서 맞힌 문제 수로 겨뤄요. 매주 월요일에 새로 시작해요.</p>';
   }
   function paintRank(el, board, d, head) { RANK.view = { el: el, board: board, head: head || '' }; el.innerHTML = (head || '') + rankHTML(d); }
   $('#goRank').addEventListener('click', function () {

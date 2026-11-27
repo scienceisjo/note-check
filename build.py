@@ -1,6 +1,6 @@
 """쌤 노트 채점 — 한 파일로 묶기.
     python build.py
-src/app.html(화면) + src/figs.js(문제 그림) + src/units/*.js(단원마다 파일 하나) + font/NanumBaReunHiPi.ttf(쓰인 글자만 잘라 넣음)
+src/app.html(화면) + src/figs.js · src/figs_note.js(문제 그림, 뒤쪽은 tools/note_figs.py 가 노트 PDF 에서 옮긴 것) + src/units/*.js(단원마다 파일 하나) + font/NanumBaReunHiPi.ttf(쓰인 글자만 잘라 넣음)
   → index.html     : 그대로 올리면 되는 완성 파일(GitHub Pages 등)
   → artifact.html  : 머리·몸통 꼬리표 없는 판(Claude 아티팩트로 올릴 때)
 내용을 고치거나 단원을 더하면 다시 돌린다(새 글자가 글꼴에 들어가야 한다).
@@ -14,7 +14,7 @@ sys.stdout.reconfigure(encoding='utf-8')
 HERE = pathlib.Path(__file__).resolve().parent
 app = (HERE / 'src' / 'app.html').read_text(encoding='utf-8')
 units = sorted((HERE / 'src' / 'units').glob('*.js'))
-figs = (HERE / 'src' / 'figs.js').read_text(encoding='utf-8')
+figs = (HERE / 'src' / 'figs.js').read_text(encoding='utf-8') + '\n' + (HERE / 'src' / 'figs_note.js').read_text(encoding='utf-8')
 units_js = '\n'.join(u.read_text(encoding='utf-8') for u in units)
 content = 'var UNITS = [];\n' + figs + '\n' + units_js
 
