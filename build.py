@@ -1,6 +1,6 @@
 """쌤 노트 채점 — 한 파일로 묶기.
     python build.py
-src/app.html(화면) + src/units/*.js(단원마다 파일 하나) + font/NanumBaReunHiPi.ttf(쓰인 글자만 잘라 넣음)
+src/app.html(화면) + src/figs.js(문제 그림) + src/units/*.js(단원마다 파일 하나) + font/NanumBaReunHiPi.ttf(쓰인 글자만 잘라 넣음)
   → index.html     : 그대로 올리면 되는 완성 파일(GitHub Pages 등)
   → artifact.html  : 머리·몸통 꼬리표 없는 판(Claude 아티팩트로 올릴 때)
 내용을 고치거나 단원을 더하면 다시 돌린다(새 글자가 글꼴에 들어가야 한다).
@@ -14,7 +14,9 @@ sys.stdout.reconfigure(encoding='utf-8')
 HERE = pathlib.Path(__file__).resolve().parent
 app = (HERE / 'src' / 'app.html').read_text(encoding='utf-8')
 units = sorted((HERE / 'src' / 'units').glob('*.js'))
-content = 'var UNITS = [];\n' + '\n'.join(u.read_text(encoding='utf-8') for u in units)
+figs = (HERE / 'src' / 'figs.js').read_text(encoding='utf-8')
+units_js = '\n'.join(u.read_text(encoding='utf-8') for u in units)
+content = 'var UNITS = [];\n' + figs + '\n' + units_js
 
 # 1) 내용 점검: 중괄호 짝, 정답·오답 개수, 같은 말 겹침
 bad = []
@@ -29,6 +31,11 @@ for m in re.finditer(r"'([^'\n]*\{[^'\n]*)'", content):
 if bad:
     for why, line in bad: print('고칠 줄:', why, '→', line)
     sys.exit(1)
+# 토막에 적은 그림 이름이 figs.js 에 있는지
+have_figs = set(re.findall(r"^  (\w+):\s*$", figs, flags=re.M))
+lost = sorted(set(re.findall(r"\bfig: '(\w+)'", units_js)) - have_figs)   # 단원 파일에 적힌 이름만 본다
+if lost:
+    print('고칠 곳: figs.js 에 없는 그림 이름', lost); sys.exit(1)
 # 랭킹 별명 낱말: 화면(ADJ · NOUN)과 서버 SQL(nc_nick)이 순서까지 같아야 한다
 sql = (HERE / 'server' / 'rank_setup.sql').read_text(encoding='utf-8')
 words = lambda t: re.findall(r"'([^']+)'", t)

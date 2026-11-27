@@ -76,6 +76,19 @@ svg{display:block}
 .note.in{animation:drop .22s ease-out}
 .note h2{font-size:26px;line-height:1.3;color:var(--green);padding-left:6px}
 .note .ref{margin:8px 0 2px 6px;padding:3px 8px;font-size:19px;color:var(--blue);border-left:2.5px solid var(--blue)}
+/* 문제 그림(src/figs.js) */
+.fig{margin:10px 0 2px;padding:0 4px}
+.fig svg{width:100%;max-width:330px;height:auto;margin:0 auto;overflow:visible}
+.fig .k{fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.fig .kb{fill:none;stroke:var(--ink);stroke-width:4.2;stroke-linecap:round}
+.fig .kd{fill:none;stroke:var(--gray);stroke-width:1.2;stroke-dasharray:3 3}
+.fig .f{fill:var(--paper);stroke:var(--ink);stroke-width:1.7}
+.fig .dot{fill:var(--ink)}
+.fig .r{fill:none;stroke:var(--pen);stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.fig text{font-family:var(--hand)}
+.fig .t{font-size:19px;fill:var(--ink)}
+.fig .ts{font-size:15px;fill:var(--gray)}
+.fig .tr{font-size:19px;fill:var(--pen)}
 .rows{display:flex;flex-direction:column;margin-top:8px}
 .row{display:flex;gap:6px;align-items:flex-start;width:100%;padding:8px 4px 8px 2px;font-size:23px;line-height:1.38;text-align:left;border-radius:8px}
 .row:not(:disabled):active{background:var(--press)}
@@ -113,7 +126,7 @@ svg{display:block}
 .time .sec{min-width:2.6em;text-align:right;font-variant-numeric:tabular-nums}
 .combo{height:30px;margin-top:6px;text-align:center;font-size:24px;color:var(--pen)}
 .combo.pop{animation:pop .22s ease-out}
-.deck{position:relative;flex:1;min-height:280px;max-height:400px;margin-top:4px}
+.deck{position:relative;flex:1;min-height:330px;max-height:420px;margin-top:4px}
 .deck::before,.deck::after{content:'';position:absolute;inset:0;background:var(--card);border:1.6px solid var(--ink);border-radius:var(--sketch)}
 .deck::before{transform:translate(5px,7px) rotate(1.6deg)}
 .deck::after{transform:translate(-3px,4px) rotate(-1.1deg)}
@@ -122,6 +135,9 @@ svg{display:block}
 .card .sec{font-size:21px;color:var(--green)}
 .card .ref{margin-top:8px;padding:2px 8px;font-size:18px;color:var(--blue);border-left:2.5px solid var(--blue)}
 .card .tx{margin:auto 0;padding:10px 0;font-size:31px;line-height:1.36}
+.card .fig{margin:8px 0 0}
+.card .fig svg{max-width:236px}
+.card.hasfig .tx{font-size:27px;padding:6px 0}
 .card .fb{font-size:21px;color:var(--pen)}
 .card.good .fb{color:var(--blue)}
 .card .why{font-size:21px}
@@ -243,7 +259,7 @@ svg{display:block}
     <p class="stat" id="rStat"></p>
     <p class="say" id="rSay"></p>
     <div class="rk" id="rRank" hidden></div>
-    <p class="rev-h" id="rRevH" hidden><span class="hl-g">다시 볼 설명</span></p>
+    <p class="rev-h" id="rRevH" hidden><span class="hl-g">자네가 복습해야 할 부분</span></p>
     <div class="rev" id="rRev"></div>
     <div class="acts">
       <button class="btn pri" id="rAgain">한 번 더</button>
@@ -288,7 +304,7 @@ svg{display:block}
     u.chapters.forEach(function (ch) {
       CHNAME[ch.id] = ch.name;
       ch.secs.forEach(function (sec, si) {
-        var s = { unit: u.id, ch: ch.id, t: sec.t, ref: sec.ref || '', lines: [] };
+        var s = { unit: u.id, ch: ch.id, t: sec.t, ref: sec.ref || '', fig: sec.fig || '', lines: [] };
         sec.lines.forEach(function (ln, li) {
           var text = Array.isArray(ln) ? ln[0] : ln, why = Array.isArray(ln) ? (ln[1] || '') : '';
           var m = text.match(/\{([^}]+)\}/);
@@ -317,6 +333,7 @@ svg{display:block}
     if (!fixed) return esc(o.pre) + esc(o.alts[wrong]) + esc(o.post);
     return esc(o.pre) + '<span class="slot">' + esc(o.alts[wrong]) + '</span><span class="fix">' + esc(o.alts[0]) + '</span>' + esc(o.post);
   }
+  var figHTML = function (s) { return s.fig && FIGS[s.fig] ? '<div class="fig">' + FIGS[s.fig] + '</div>' : ''; };
   var whyHTML = function (o) { return o.why ? '<span class="why">' + esc(o.why) + '</span>' : ''; };
 
   /* ── 저장(이 휴대폰 안에만) ── */
@@ -446,7 +463,7 @@ svg{display:block}
     $('#cHint').textContent = G.pi === 0 ? '틀린 설명을 골라 눌러요.' : '';
     var note = $('#note');
     note.innerHTML = '<h2><span class="hl-g">' + esc(p.sec.t) + '</span></h2>' +
-      (p.sec.ref ? '<p class="ref">' + esc(p.sec.ref) + '</p>' : '') +
+      (p.sec.ref ? '<p class="ref">' + esc(p.sec.ref) + '</p>' : '') + figHTML(p.sec) +
       '<div class="rows">' + p.rows.map(function (r, i) {
         return '<button class="row" data-i="' + i + '"><span class="mk">' + ICON.dot + '</span><span class="tx">' + lineHTML(r.line, r.wrong) + '</span></button>';
       }).join('') + '</div>';
@@ -547,9 +564,9 @@ svg{display:block}
     if (G.i >= G.pool.length) { shuffle(G.pool); G.i = 0; }
     var line = G.pool[G.i++], wrong = Math.random() < 0.5 ? 1 + rand(line.alts.length - 1) : 0;
     G.card = { line: line, wrong: wrong, done: false, said: 0 };
-    card.className = 'card'; card.style.cssText = '';
+    card.className = 'card' + (figHTML(line.sec) ? ' hasfig' : ''); card.style.cssText = '';
     card.innerHTML = '<p class="sec"><span class="hl-g">' + esc(line.sec.t) + '</span></p>' +
-      (line.sec.ref ? '<p class="ref">' + esc(line.sec.ref) + '</p>' : '') +
+      (figHTML(line.sec) || (line.sec.ref ? '<p class="ref">' + esc(line.sec.ref) + '</p>' : '')) +
       '<p class="tx">' + lineHTML(line, wrong) + '</p><p class="fb" hidden></p>' +
       '<span class="st st-o">맞아요</span><span class="st st-x">틀려요</span>';
     void card.offsetWidth; card.classList.add('in');
