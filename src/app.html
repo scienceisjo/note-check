@@ -181,7 +181,7 @@ svg{display:block}
 .plan{margin-top:14px}
 .plan-ask{font-size:22px;color:var(--green)}
 .plan-pick{display:flex;gap:8px;margin-top:6px}
-.plan-pick button{flex:1;padding:5px 4px 7px;font-size:24px;background:var(--card);border:1.8px solid var(--ink);border-radius:var(--sketch);box-shadow:2px 3px 0 rgba(18,23,24,.1)}
+.plan-pick button{flex:1;padding:5px 2px 7px;font-size:23px;background:var(--card);border:1.8px solid var(--ink);border-radius:var(--sketch);box-shadow:2px 3px 0 rgba(18,23,24,.1)}
 .plan-pick button:nth-child(2){border-radius:var(--sketch2)}
 .plan-pick button:active{transform:translate(1px,2px);box-shadow:1px 1px 0 rgba(18,23,24,.1)}
 .plan-card,.duel{padding:10px 14px 12px;background:var(--card);border:1.8px solid var(--ink);border-radius:var(--sketch2);box-shadow:3px 4px 0 rgba(18,23,24,.08)}
@@ -191,7 +191,8 @@ svg{display:block}
 .plan-card b i svg.got{color:var(--pen)}
 .plan-card > span{display:block;margin-top:2px;font-size:19px;color:var(--gray)}
 .row3{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px}
-.row3 .btn{font-size:22px;padding:6px 16px 8px}
+.row3 .btn{font-size:22px;padding:6px 14px 8px}
+.row3 .grow{flex:1}
 .plan-x{font-size:17px;color:var(--faint);border-bottom:1px dashed var(--faint);padding:2px 1px}
 /* 친구 도전장 */
 .duel{margin-top:12px;border-color:var(--pen);border-radius:var(--sketch)}
@@ -577,10 +578,10 @@ svg{display:block}
     save();
     var ratio = G.found / G.total;
     showResult({
-      mode: G.plan ? G.plan.n + '일컷 · ' + (G.plan.day + 1) + '일째' : G.weakOnly ? '헷갈린 설명 다시 보기' : '틀린 설명 고르기', plan: planFinish(G), big: G.found + ' / ' + G.total, bigL: '찾은 틀린 설명',
+      mode: G.plan ? G.plan.n + '일컷 · ' + (G.plan.review ? '복습' : (G.plan.day + 1) + '일째') : G.weakOnly ? '헷갈린 설명 다시 보기' : '틀린 설명 고르기', plan: planFinish(G), big: G.found + ' / ' + G.total, bigL: '찾은 틀린 설명',
       stat: '헛짚음 ' + G.miss + '번 · ' + fmt(sec), isBest: isBest,
       say: ratio === 1 && !G.miss ? '하나도 안 놓쳤군, 자네.' : ratio === 1 ? '다 찾았군. 헛짚음만 줄이게.' : ratio >= 0.6 ? '조금만 더 보면 되겠어.' : '노트를 한 번 더 읽고 오게.',
-      review: G.review, again: G.plan ? (function (d) { return function () { startPlan(d); }; })(G.plan.day) : (function (w) { return function () { startCatch(w && LINES.filter(inCh(S.ch)).some(function (l) { return S.weak[l.id]; })); }; })(G.weakOnly)
+      review: G.review, again: G.plan ? (function (pn) { return function () { if (pn.review) startReview(); else startPlan(pn.day); }; })(G.plan) : (function (w) { return function () { startCatch(w && LINES.filter(inCh(S.ch)).some(function (l) { return S.weak[l.id]; })); }; })(G.weakOnly)
     });
   });
 
@@ -934,7 +935,8 @@ svg{display:block}
   /* ── 결과 화면 덧붙임: N일컷 마침 · 도전장 결과 · 학자 기록 ── */
   function paintExtras(R) {
     var h = '';
-    if (R.plan) h += '<p><span class="win">' + (R.plan.all ? R.plan.n + '일컷 완료' : (R.plan.day + 1) + '일째 끝') + '</span></p><p>' + (R.plan.all ? '계획한 분량을 다 했군, 자네.' : '다음은 ' + (R.plan.day + 2) + '일째 분량이네.') + '</p>';
+    if (R.plan && R.plan.review) h += '<p><span class="win">복습 끝</span></p><p>틀렸던 설명부터 다시 봤네.</p>';
+    else if (R.plan) h += '<p><span class="win">' + (R.plan.all ? R.plan.n + '일컷 완료' : (R.plan.day + 1) + '일째 끝') + '</span></p><p>' + (R.plan.all ? '계획한 분량을 다 했군, 자네.' : '다음은 ' + (R.plan.day + 2) + '일째 분량이네.') + '</p>';
     if (R.duel) {
       var diff = R.score - R.duel.score;
       h += '<p class="rev-h"><span class="hl-g">도전장 결과</span></p>' + (diff > 0 ? '<p><span class="win">격파</span></p>' : '') +
@@ -995,8 +997,27 @@ svg{display:block}
       total: pages.reduce(function (a, pg) { return a + pg.rows.filter(function (r) { return r.wrong; }).length; }, 0) };
     ac(); show('catch'); renderPage();
   }
+  /* 복습: 끝낸 날의 토막에서, 틀렸던 설명이 많은 토막부터 다섯 장. 틀렸던 줄을 먼저 싣고 그 줄에 틀린 말을 넣는다. */
+  function startReview() {
+    var pl = planOf(S.unit); if (!pl) return;
+    var days = planDays(S.unit, pl.n), secs = [], isWeak = function (l) { return !!S.weak[l.id]; };
+    days.forEach(function (d, i) { if (pl.done[i]) secs = secs.concat(d); });
+    if (!secs.length) return;
+    var nWeak = function (s) { return s.lines.filter(isWeak).length; };
+    var pages = shuffle(secs).sort(function (a, b) { return nWeak(b) - nWeak(a); }).slice(0, 5).map(function (s) {
+      var cand = shuffle(s.lines.filter(function (l) { return l.alts; })).sort(function (a, b) { return isWeak(b) - isWeak(a); }).slice(0, 5);
+      var wk = cand.filter(isWeak), wrongs = (wk.length ? wk : cand).slice(0, cand.length >= 4 ? 2 : 1);
+      return { sec: s, done: false, rows: s.lines.filter(function (l) { return cand.indexOf(l) >= 0; }).map(function (l) {
+        return { line: l, wrong: wrongs.indexOf(l) >= 0 ? 1 + rand(l.alts.length - 1) : 0, state: '' };
+      }) };
+    });
+    G = { mode: 'catch', ch: 'all', key: scopeKey(), weakOnly: false, plan: { unit: S.unit, n: pl.n, day: 0, review: true }, pages: pages, pi: 0, found: 0, miss: 0, t0: Date.now(), review: [],
+      total: pages.reduce(function (a, pg) { return a + pg.rows.filter(function (r) { return r.wrong; }).length; }, 0) };
+    ac(); show('catch'); renderPage();
+  }
   function planFinish(g) {
     if (!g.plan) return null;
+    if (g.plan.review) return { n: g.plan.n, review: true };
     var pl = planOf(g.plan.unit); if (!pl) return null;
     if (!pl.done[g.plan.day]) { pl.done[g.plan.day] = 1; pl.at[g.plan.day] = today(); save(); }
     return { n: pl.n, day: g.plan.day, all: pl.done.indexOf(0) < 0 };
@@ -1004,19 +1025,20 @@ svg{display:block}
   function renderPlan() {
     var box = $('#plan'), pl = planOf(S.unit);
     if (!pl) {
-      box.innerHTML = '<p class="plan-ask">며칠 만에 끝낼까요?</p><div class="plan-pick">' + [3, 5, 7].map(function (n) { return '<button data-plan="' + n + '">' + n + '일컷</button>'; }).join('') + '</div>';
+      box.innerHTML = '<p class="plan-ask">며칠 만에 끝낼까요?</p><div class="plan-pick">' + [1, 3, 5, 7].map(function (n) { return '<button data-plan="' + n + '">' + n + '일컷</button>'; }).join('') + '</div>';
       return;
     }
     var days = planDays(S.unit, pl.n), i = planDayIdx(pl);
     var dots = pl.done.map(function (d) { return d ? ICON.check.replace('<svg', '<svg class="got"') : ICON.ring; }).join('');
     if (i >= days.length) {
-      box.innerHTML = '<div class="plan-card"><b>' + pl.n + '일컷 완료 <i>' + dots + '</i></b><span>계획한 분량을 다 했군, 자네.</span><div class="row3"><span></span><button class="plan-x" data-plan="0">다시 고르기</button></div></div>';
+      box.innerHTML = '<div class="plan-card"><b>' + pl.n + '일컷 완료 <i>' + dots + '</i></b><span>계획한 분량을 다 했군, 자네. 틀렸던 설명은 복습으로 다시 볼 수 있어요.</span><div class="row3"><button class="btn pri" id="goReview">복습</button><span class="grow"></span><button class="plan-x" data-plan="0">다시 고르기</button></div></div>';
       return;
     }
     var secs = days[i], n = secs.reduce(function (a, s) { return a + cnt(s); }, 0), early = i > 0 && pl.at[i - 1] === today();
     box.innerHTML = '<div class="plan-card"><b>' + pl.n + '일컷 · ' + (i + 1) + '일째 <i>' + dots + '</i></b>' +
       '<span>' + (early ? '오늘 분량은 끝났어요. 다음 분량: ' : '오늘 할 것: ') + esc(secs[0].t) + (secs.length > 1 ? ' 외 ' + (secs.length - 1) + '토막' : '') + ' · ' + n + '문제</span>' +
-      '<div class="row3"><button class="btn' + (early ? '' : ' pri') + '" id="goPlan">' + (early ? '미리 하기' : '오늘 분량 시작') + '</button><button class="plan-x" data-plan="0">그만두기</button></div></div>';
+      '<div class="row3"><button class="btn' + (early ? '' : ' pri') + '" id="goPlan">' + (early ? '미리 하기' : '오늘 분량 시작') + '</button>' +
+      (i > 0 ? '<button class="btn' + (early ? ' pri' : '') + '" id="goReview">복습</button>' : '') + '<span class="grow"></span><button class="plan-x" data-plan="0">그만두기</button></div></div>';
   }
   $('#plan').addEventListener('click', function (e) {
     var b = e.target.closest('[data-plan]');
@@ -1027,6 +1049,7 @@ svg{display:block}
       else { b.dataset.sure = '1'; b.textContent = '한 번 더 누르면 지워져요'; return; }     // 한 날이 있으면 한 번 더 묻는다
       save(); renderHome(); tone(700, 0.05, 'triangle', 0.06);
     } else if (e.target.closest('#goPlan')) { var pl = planOf(S.unit); if (pl) startPlan(planDayIdx(pl)); }
+    else if (e.target.closest('#goReview')) startReview();
   });
 
   /* ── 화면 크기 맞추기 ──

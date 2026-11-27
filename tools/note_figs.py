@@ -1,10 +1,11 @@
 """노트 PDF 의 그림을 벡터(SVG)로 옮겨 src/figs_note.js 를 만든다.
-    python tools/note_figs.py <전기와 자기 단권화.pdf> <별과 우주 단권화.pdf> <동물과 에너지 개념노트.pdf>
+    python tools/note_figs.py <전기와 자기 단권화.pdf> <별과 우주 단권화.pdf> <동물과 에너지 개념노트.pdf> <생물 단권화.pdf>
 PDF 는 저장소에 넣지 않는다(선생님 컴퓨터의 원본을 인자로 준다). 어느 쪽·어느 자리를 가져올지는 아래 SPEC 에 적는다.
   clip  = 가져올 자리(PDF 좌표, 왼쪽·위·오른쪽·아래). parts 를 쓰면 여러 자리를 옆으로 나란히 붙인다.
   drop  = 빼는 글자(정규식). 그 토막 문제의 답이 그대로 적힌 글자는 뺀다.
   cut   = 빼는 선·도형이 들어 있는 자리(답을 알려 주는 화살표 등).
   lines = 빼는 직선 하나하나(시작점·끝점). 이름표를 뺐을 때 남는 지시선을 지운다.
+  sub   = 글자 바꾸기(정규식, 바꿀 말). 이름표에 답이 같이 적혀 있을 때 답만 덜어 낸다.
 모눈·종이 바탕·형광펜은 가져오지 않는다. 글자는 화면의 손글씨 글꼴로 다시 쓴다."""
 import fitz, pathlib, re, sys
 
@@ -31,15 +32,17 @@ SPEC = [
     ('balloon',  'st', 5, dict(clip=[44, 262, 274, 402], drop=[r'멀리'])),
     ('bigbang',  'st', 5, dict(clip=[50, 716, 266, 779])),
     # ── 동물과 에너지 (손글씨 개념노트)
-    ('digest',   'an', 4, dict(clip=[36, 208, 304, 452])),
+    ('digest',   'bio', 3, dict(clip=[30, 140, 284, 392], lines=[[164, 157, 279, 146], [193, 232, 279, 203], [180, 311, 279, 267]])),
+    ('enzyme',   'bio', 3, dict(parts=[[34, 418, 142, 488], [256, 440, 336, 488], [438, 418, 522, 488]])),
+    ('circ',     'bio', 4, dict(clip=[58, 139, 512, 424], drop=[r'동맥$', r'정맥$', r'^산소$', r'이산화', r'^허파꽈리$', r'수가 많고', r'넓은 면', r'심방은 받고', r'판막'])),
     ('villi',    'an', 7, dict(clip=[56, 170, 480, 352], drop=[r'암죽관', r'소화된', r'융털을'], lines=[[403, 278, 344, 273]])),
     ('heart',    'an', 8, dict(clip=[108, 200, 456, 402], drop=[r'에서$', r'으로$'])),
     ('vessels',  'an', 9, dict(parts=[[86, 226, 196, 318], [296, 208, 444, 330], [548, 250, 664, 294]], drop=[r'.'])),
-    ('blood',    'an', 10, dict(clip=[78, 204, 266, 392])),
+    ('blood',    'an', 10, dict(clip=[78, 204, 266, 392], lines=[[211, 231, 297, 190], [228, 273, 297, 264], [182, 297, 297, 338], [184, 339, 297, 412]])),
     ('gas',      'an', 12, dict(parts=[[84, 217, 298, 412], [442, 230, 656, 412]], drop=[r'^산소$', r'이산화'])),
     ('breath',   'an', 13, dict(parts=[[76, 196, 284, 356], [452, 204, 628, 344]], drop=[r'들숨', r'날숨'])),
     ('model',    'an', 14, dict(parts=[[108, 200, 250, 376], [474, 214, 632, 366]], drop=[r'모형'])),
-    ('excrete',  'an', 15, dict(clip=[40, 190, 282, 412])),
+    ('excrete',  'an', 15, dict(clip=[362, 190, 672, 398], drop=[r'오줌 생성', r'^저장$', r'^·$'], lines=[[584, 248, 566, 250]])),
     ('nephron',  'an', 17, dict(clip=[40, 164, 292, 436])),
 ]
 
@@ -104,7 +107,7 @@ def is_line(g, lines):
     near = lambda p, x, y: abs(p.x - x) < 1.6 and abs(p.y - y) < 1.6
     return any(near(a, l[0], l[1]) and near(b, l[2], l[3]) for l in lines)
 
-def part_svg(page, clip, drop, cut, lines, log):
+def part_svg(page, clip, drop, cut, lines, sub, log):
     clip = fitz.Rect(clip); out = []
     for g in page.get_drawings():
         box = g['rect'] + (-0.6, -0.6, 0.6, 0.6)                      # 가로·세로 직선은 넓이가 0 이라 조금 부풀려서 잰다
@@ -120,19 +123,20 @@ def part_svg(page, clip, drop, cut, lines, log):
                 bb = fitz.Rect(sp['bbox']); c = fitz.Point((bb.x0 + bb.x1) / 2, (bb.y0 + bb.y1) / 2)
                 if not clip.contains(c): continue
                 if any(re.search(p, t) for p in drop): log['drop'].append(t); continue
+                for pat, to in sub: t = re.sub(pat, to, t)
                 log['keep'].append(t)
                 x0 = sp['origin'][0] + (len(sp['text']) - len(sp['text'].lstrip())) * sp['size'] * 0.3
                 out.append('<text x="%s" y="%s" font-size="%s" fill="#%06x">%s</text>' % (n(x0 - clip.x0), n(sp['origin'][1] - clip.y0), n(sp['size']), sp['color'], esc(t)))
     return ''.join(out), clip.width, clip.height
 
 def main():
-    docs = dict(zip(('el', 'st', 'an'), (fitz.open(p) for p in sys.argv[1:4])))
+    docs = dict(zip(('el', 'st', 'an', 'bio'), (fitz.open(p) for p in sys.argv[1:5])))
     for k, d in docs.items(): print(k, '글꼴', sorted({f[3].split('+')[-1] for p in d for f in p.get_fonts()}))
     figs = []
     for name, src, pno, o in SPEC:
         page = docs[src][pno - 1]; log = {'keep': [], 'drop': []}
         clips = o.get('parts') or [o['clip']]
-        parts = [part_svg(page, c, o.get('drop', []), o.get('cut', []), o.get('lines', []), log) for c in clips]
+        parts = [part_svg(page, c, o.get('drop', []), o.get('cut', []), o.get('lines', []), o.get('sub', []), log) for c in clips]
         gap = 14; H = max(h for _, _, h in parts); W = sum(w for _, w, _ in parts) + gap * (len(parts) - 1)
         x = 0; body = []
         for inner, w, h in parts:
