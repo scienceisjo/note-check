@@ -38,11 +38,15 @@ svg{display:block}
 /* 처음 화면 */
 .title{font-size:46px;line-height:1.15;margin-top:10px;padding-bottom:8px;border-bottom:1.5px solid var(--green)}
 .lead{margin-top:12px;font-size:21px;color:var(--gray)}
-.ask{margin-top:22px;font-size:22px;color:var(--green)}
+.units{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.unit{padding:2px 14px 4px;font-size:25px;color:var(--gray);border:1.8px dashed var(--faint);border-radius:var(--sketch2)}
+.unit:nth-child(2n){border-radius:var(--sketch)}
+.unit[aria-pressed="true"]{color:var(--ink);background:var(--card);border:1.8px solid var(--ink);box-shadow:2px 3px 0 rgba(18,23,24,.1)}
+.ask{margin-top:14px;font-size:22px;color:var(--green)}
 .hl-g{background:linear-gradient(transparent 52%,var(--hl-green) 52%,var(--hl-green) 94%,transparent 94%);padding:0 3px}
 .hl-y{background:linear-gradient(transparent 46%,var(--hl-yellow) 46%,var(--hl-yellow) 94%,transparent 94%);padding:0 2px}
 .picks{display:flex;flex-direction:column;margin-top:4px}
-.pick{display:flex;align-items:center;gap:10px;padding:7px 2px;font-size:24px;text-align:left;border-radius:8px}
+.pick{display:flex;align-items:center;gap:10px;padding:6px 2px;font-size:24px;text-align:left;border-radius:8px}
 .pick:active{background:var(--press)}
 .pick .box{width:22px;height:22px;flex:none;border:1.6px solid var(--ink);border-radius:5px 3px 6px 3px;position:relative}
 .pick .box svg{position:absolute;left:1px;top:-7px;width:26px;height:26px;color:var(--pen);opacity:0}
@@ -57,7 +61,7 @@ svg{display:block}
 .mode b i{font-style:normal;font-size:17px;color:var(--blue);white-space:nowrap}
 .mode span{display:block;margin-top:2px;font-size:19px;color:var(--gray)}
 .again{align-self:flex-start;margin-top:16px;font-size:21px;color:var(--pen);border-bottom:1.5px solid var(--pen);padding:2px 1px}
-.homefoot{margin-top:auto;padding-top:26px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;color:var(--faint);font-size:16px}
+.homefoot{margin-top:auto;padding-top:22px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;color:var(--faint);font-size:16px}
 .homefoot button{font-size:18px;color:var(--gray);border-bottom:1px dashed var(--gray);padding:2px 1px}
 
 /* 놀이 화면 머리줄 */
@@ -158,11 +162,12 @@ svg{display:block}
 .sheet p{color:var(--paper);font-size:20px;text-align:center}
 .sheet .row2{display:flex;gap:10px}
 
-@keyframes drop{from{opacity:0;transform:translateY(-10px) scale(.97)}to{opacity:1;transform:none}}
+/* 움직임이 멈춘 화면에서도 글자가 사라지지 않게, 시작 투명도를 0 으로 두지 않는다. */
+@keyframes drop{from{opacity:.35;transform:translateY(-10px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes strike{to{background-size:100% 2.4px}}
-@keyframes write{from{opacity:0;transform:translateX(-6px) rotate(-3deg)}}
+@keyframes write{from{opacity:.25;transform:translateX(-6px) rotate(-3deg)}}
 @keyframes shake{20%{transform:translateX(-5px)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}}
-@keyframes stamp{from{opacity:0;transform:rotate(7deg) scale(1.9)}}
+@keyframes stamp{from{opacity:.3;transform:rotate(7deg) scale(1.9)}}
 @keyframes pop{from{transform:scale(1.5)}}
 @keyframes draw{to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){
@@ -173,9 +178,10 @@ svg{display:block}
 <div class="app" id="app">
 
   <section class="scr" id="home">
-    <div class="top"><span id="unitNo"></span><span>@science_is_jo</span></div>
+    <div class="top"><span>중2 과학 · 손글씨 단권화</span><span>@science_is_jo</span></div>
     <h1 class="title">쌤 노트 채점</h1>
     <p class="lead">손글씨 단권화에 틀린 줄을 섞어 놨어요.<br>찾아서 빨간 펜으로 고쳐 보세요.</p>
+    <div class="units" id="units"></div>
     <p class="ask">어디를 볼까요?</p>
     <div class="picks" id="picks"></div>
     <div class="modes">
@@ -250,25 +256,32 @@ svg{display:block}
   };
 
   /* ── 내용 펴기 ── */
-  var SECS = [], LINES = [];
-  UNIT.chapters.forEach(function (ch) {
-    ch.secs.forEach(function (sec, si) {
-      var s = { ch: ch.id, chName: ch.name, t: sec.t, ref: sec.ref || '', lines: [] };
-      sec.lines.forEach(function (ln, li) {
-        var text = Array.isArray(ln) ? ln[0] : ln, why = Array.isArray(ln) ? (ln[1] || '') : '';
-        var m = text.match(/\{([^}]+)\}/);
-        var o = { id: ch.id + '.' + si + '.' + li, sec: s, why: why,
-          pre: m ? text.slice(0, m.index) : text, post: m ? text.slice(m.index + m[0].length) : '',
-          alts: m ? m[1].split('|') : null };
-        s.lines.push(o);
-        if (m) LINES.push(o);
+  var SECS = [], LINES = [], CHNAME = {};
+  UNITS.forEach(function (u) {
+    u.chapters.forEach(function (ch) {
+      CHNAME[ch.id] = ch.name;
+      ch.secs.forEach(function (sec, si) {
+        var s = { unit: u.id, ch: ch.id, t: sec.t, ref: sec.ref || '', lines: [] };
+        sec.lines.forEach(function (ln, li) {
+          var text = Array.isArray(ln) ? ln[0] : ln, why = Array.isArray(ln) ? (ln[1] || '') : '';
+          var m = text.match(/\{([^}]+)\}/);
+          var o = { id: ch.id + '.' + si + '.' + li, sec: s, why: why,
+            pre: m ? text.slice(0, m.index) : text, post: m ? text.slice(m.index + m[0].length) : '',
+            alts: m ? m[1].split('|') : null };
+          s.lines.push(o);
+          if (m) LINES.push(o);
+        });
+        SECS.push(s);
       });
-      SECS.push(s);
     });
   });
-  var CHAPS = UNIT.chapters.map(function (c) { return { id: c.id, name: c.name }; }).concat([{ id: 'all', name: '처음부터 끝까지' }]);
-  var inCh = function (chId) { return function (x) { return chId === 'all' || (x.ch || x.sec.ch) === chId; }; };
-  var chName = function (id) { var c = CHAPS.filter(function (x) { return x.id === id; })[0]; return id === 'all' ? '전체' : c.name; };
+  /* 지금 고른 단원(S.unit)과 그 안의 범위(S.ch: 중단원 하나 또는 'all') */
+  var unit = function () { return UNITS.filter(function (u) { return u.id === S.unit; })[0] || UNITS[0]; };
+  var chaps = function () { return unit().chapters.map(function (c) { return { id: c.id, name: c.name }; }).concat([{ id: 'all', name: '처음부터 끝까지' }]); };
+  var inCh = function (chId) { return function (x) { var s = x.sec || x; return chId === 'all' ? s.unit === S.unit : s.ch === chId; }; };
+  var chName = function (id) { return id === 'all' ? '전체' : CHNAME[id]; };
+  /* 최고 기록 열쇠: 단원 전체는 단원마다 따로(첫 단원은 처음 공개한 판의 열쇠 그대로 둔다). */
+  var scopeKey = function () { return S.ch !== 'all' ? S.ch : S.unit === UNITS[0].id ? 'all' : 'all@' + S.unit; };
 
   /* 줄 그리기: wrong=0 맞는 줄 / wrong>0 틀린 말로 바꾼 줄 / fixed 빨간 펜으로 고친 줄 / hl 정답에 형광펜 */
   function lineHTML(o, wrong, fixed, hl) {
@@ -281,9 +294,10 @@ svg{display:block}
 
   /* ── 저장(이 휴대폰 안에만) ── */
   var KEY = 'ssaem-note-chaejeom-v1';
-  var S = { best: {}, weak: {}, sound: true, ch: CHAPS[0].id };
+  var S = { best: {}, weak: {}, sound: true, unit: UNITS[0].id, ch: UNITS[0].chapters[0].id };
   try { var saved = JSON.parse(localStorage.getItem(KEY) || '{}'); for (var k in saved) S[k] = saved[k]; } catch (e) {}
-  if (!CHAPS.some(function (c) { return c.id === S.ch; })) S.ch = CHAPS[0].id;
+  if (!UNITS.some(function (u) { return u.id === S.unit; })) S.unit = UNITS[0].id;
+  if (!chaps().some(function (c) { return c.id === S.ch; })) S.ch = unit().chapters[0].id;
   if (!S.best || typeof S.best !== 'object') S.best = {};
   if (!S.weak || typeof S.weak !== 'object') S.weak = {};
   var save = function () { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -338,18 +352,24 @@ svg{display:block}
 
   /* ── 처음 화면 ── */
   function renderHome() {
-    $('#unitNo').textContent = UNIT.no + '. ' + UNIT.name;
-    $('#picks').innerHTML = CHAPS.map(function (c) {
+    $('#units').innerHTML = UNITS.map(function (u) {
+      return '<button class="unit" data-unit="' + u.id + '" aria-pressed="' + (u.id === S.unit) + '">' + esc(u.name) + '</button>';
+    }).join('');
+    $('#picks').innerHTML = chaps().map(function (c) {
       var n = LINES.filter(inCh(c.id)).length;
       return '<button class="pick" data-ch="' + c.id + '" aria-pressed="' + (c.id === S.ch) + '"><span class="box">' + ICON.check + '</span><span class="pk-t">' + esc(c.name) + '</span><span class="pk-n">' + n + '줄</span></button>';
     }).join('');
-    var bc = S.best[S.ch + '.catch'], bs = S.best[S.ch + '.swipe'];
+    var bc = S.best[scopeKey() + '.catch'], bs = S.best[scopeKey() + '.swipe'];
     $('#bestCatch').textContent = bc ? '최고 ' + bc.found + '/' + bc.total : '';
     $('#bestSwipe').textContent = bs ? '최고 ' + bs.score + '문장' : '';
     var w = LINES.filter(inCh(S.ch)).filter(function (l) { return S.weak[l.id]; }).length, b = $('#goWeak');
     b.hidden = !w; b.textContent = '헷갈린 줄 ' + w + '개만 다시 보기';
     $('#snd').textContent = S.sound ? '소리 켜짐' : '소리 꺼짐';
   }
+  $('#units').addEventListener('click', function (e) {
+    var b = e.target.closest('.unit'); if (!b || b.dataset.unit === S.unit) return;
+    S.unit = b.dataset.unit; S.ch = unit().chapters[0].id; save(); renderHome(); tone(700, 0.05, 'triangle', 0.06);
+  });
   $('#picks').addEventListener('click', function (e) {
     var b = e.target.closest('.pick'); if (!b) return;
     S.ch = b.dataset.ch; save(); renderHome(); tone(700, 0.05, 'triangle', 0.06);
@@ -362,23 +382,29 @@ svg{display:block}
   /* ── 틀린 줄 잡기 ── */
   function buildCatch(chId, weakOnly) {
     var isWeak = function (l) { return !!S.weak[l.id]; };
-    var secs = SECS.filter(inCh(chId)).filter(function (s) { return s.lines.some(function (l) { return l.alts && (!weakOnly || isWeak(l)); }); });
-    return shuffle(secs).slice(0, 5).map(function (s) {
-      var cand = shuffle(s.lines.filter(function (l) { return l.alts; }));
-      if (weakOnly) cand.sort(function (a, b) { return isWeak(b) - isWeak(a); });
+    var secs = shuffle(SECS.filter(inCh(chId)).filter(function (s) { return s.lines.some(function (l) { return l.alts && (!weakOnly || isWeak(l)); }); }));
+    var pages = [], used = {};
+    /* 토막이 5개보다 적은 중단원은, 아직 안 나온 줄이 3개 넘게 남은 토막을 한 번 더 낸다. */
+    for (var k = 0; pages.length < 5 && k < secs.length * 2; k++) {
+      var s = secs[k % secs.length], cand = shuffle(s.lines.filter(function (l) { return l.alts; }));
+      var fresh = cand.filter(function (l) { return !used[l.id]; }).length;
+      if (k >= secs.length && (weakOnly || fresh < 3)) continue;
+      cand.sort(function (a, b) { return (weakOnly ? isWeak(b) - isWeak(a) : 0) || (!!used[a.id] - !!used[b.id]); });
       var ctx = s.lines.filter(function (l) { return !l.alts; }).length;
       var pick = cand.slice(0, Math.max(3, 5 - ctx));
       var nWrong = pick.length >= 4 ? (Math.random() < 0.7 ? 2 : 1) : 1;
       var wrongs = pick.slice(0, nWrong);
-      return { sec: s, done: false, rows: s.lines.filter(function (l) { return !l.alts || pick.indexOf(l) >= 0; }).map(function (l) {
+      pick.forEach(function (l) { used[l.id] = 1; });
+      pages.push({ sec: s, done: false, rows: s.lines.filter(function (l) { return !l.alts || pick.indexOf(l) >= 0; }).map(function (l) {
         return { line: l, wrong: wrongs.indexOf(l) >= 0 ? 1 + rand(l.alts.length - 1) : 0, state: '' };
-      }) };
-    });
+      }) });
+    }
+    return pages;
   }
   function startCatch(weakOnly) {
     var pages = buildCatch(S.ch, weakOnly);
     if (!pages.length) return;
-    G = { mode: 'catch', ch: S.ch, weakOnly: weakOnly, pages: pages, pi: 0, found: 0, miss: 0, t0: Date.now(), review: [],
+    G = { mode: 'catch', ch: S.ch, key: scopeKey(), weakOnly: weakOnly, pages: pages, pi: 0, found: 0, miss: 0, t0: Date.now(), review: [],
       total: pages.reduce(function (a, p) { return a + p.rows.filter(function (r) { return r.wrong; }).length; }, 0) };
     ac(); show('catch'); renderPage();
   }
@@ -445,7 +471,7 @@ svg{display:block}
     if (!G || G.mode !== 'catch') return;
     if (++G.pi < G.pages.length) return renderPage();
     var sec = Math.max(1, Math.round((Date.now() - G.t0) / 1000)), R = { found: G.found, total: G.total, miss: G.miss, sec: sec };
-    var key = G.ch + '.catch', b = S.best[key], isBest = false;
+    var key = G.key + '.catch', b = S.best[key], isBest = false;
     var better = function (x, y) { var rx = x.found / x.total, ry = y.found / y.total; return rx !== ry ? rx > ry : x.miss !== y.miss ? x.miss < y.miss : x.sec < y.sec; };
     if (!G.weakOnly && (!b || better(R, b))) { S.best[key] = R; isBest = !!b; }
     save();
@@ -466,7 +492,7 @@ svg{display:block}
   function startSwipe() {
     var pool = shuffle(LINES.filter(inCh(S.ch)));
     if (!pool.length) return;
-    G = { mode: 'swipe', ch: S.ch, pool: pool, i: 0, score: 0, n: 0, combo: 0, maxCombo: 0, left: DUR, last: Date.now(), paused: false, review: [], card: null, over: false };
+    G = { mode: 'swipe', ch: S.ch, key: scopeKey(), pool: pool, i: 0, score: 0, n: 0, combo: 0, maxCombo: 0, left: DUR, last: Date.now(), paused: false, review: [], card: null, over: false };
     ac(); show('swipe');
     $('#sChap').textContent = chName(S.ch); $('#sHint').hidden = false;
     nextCard(); hud();
@@ -540,7 +566,7 @@ svg{display:block}
   function cont() { var c = G && G.mode === 'swipe' ? G.card : null; if (!c || !c.done || $('#oxGo').hidden) return; setWait(false); $('#ox').hidden = true; fly(c.said); }
   function endSwipe() {
     if (!G || G.over) return; G.over = true; clearInterval(G.timer);
-    var key = G.ch + '.swipe', b = S.best[key], isBest = false;
+    var key = G.key + '.swipe', b = S.best[key], isBest = false;
     if (!b || G.score > b.score) { S.best[key] = { score: G.score, combo: G.maxCombo }; isBest = !!b; }
     save();
     var acc = G.n ? G.score / G.n : 0;
@@ -591,7 +617,7 @@ svg{display:block}
   /* ── 결과 ── */
   var LAST = null;
   function showResult(R) {
-    LAST = R; R.where = UNIT.name + ' · ' + chName(G.ch);
+    var u = unit(); LAST = R; R.where = u.name + ' · ' + chName(G.ch); R.head = (u.no ? u.no + '. ' : '') + R.where;
     $('#rWhere').textContent = R.where; $('#rMode').textContent = R.mode;
     $('#rBig').textContent = R.big; $('#rBigL').textContent = R.bigL;
     $('#rStat').innerHTML = esc(R.stat) + (R.isBest ? ' <span class="newbest">· 내 최고 기록</span>' : '');
@@ -617,7 +643,7 @@ svg{display:block}
     for (var j = 36; j < H; j += 36) { x.moveTo(0, j); x.lineTo(W, j); }
     x.stroke();
     x.textBaseline = 'alphabetic';
-    x.fillStyle = css('--gray'); x.font = F(40); x.textAlign = 'left'; x.fillText(UNIT.no + '. ' + R.where, 70, 112);
+    x.fillStyle = css('--gray'); x.font = F(40); x.textAlign = 'left'; x.fillText(R.head, 70, 112);
     x.textAlign = 'right'; x.fillText('@science_is_jo', W - 70, 112);
     x.fillStyle = css('--ink'); x.font = F(92); x.textAlign = 'left'; x.fillText('쌤 노트 채점', 70, 250);
     x.strokeStyle = css('--green'); x.lineWidth = 3; x.beginPath(); x.moveTo(70, 286); x.lineTo(W - 70, 286); x.stroke();

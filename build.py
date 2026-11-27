@@ -1,6 +1,6 @@
 """쌤 노트 채점 — 한 파일로 묶기.
     python build.py
-src/app.html(화면) + src/content.js(단원 내용) + font/NanumBaReunHiPi.ttf(쓰인 글자만 잘라 넣음)
+src/app.html(화면) + src/units/*.js(단원마다 파일 하나) + font/NanumBaReunHiPi.ttf(쓰인 글자만 잘라 넣음)
   → index.html     : 그대로 올리면 되는 완성 파일(GitHub Pages 등)
   → artifact.html  : 머리·몸통 꼬리표 없는 판(Claude 아티팩트로 올릴 때)
 내용을 고치거나 단원을 더하면 다시 돌린다(새 글자가 글꼴에 들어가야 한다).
@@ -13,7 +13,8 @@ from fontTools.ttLib import TTFont
 sys.stdout.reconfigure(encoding='utf-8')
 HERE = pathlib.Path(__file__).resolve().parent
 app = (HERE / 'src' / 'app.html').read_text(encoding='utf-8')
-content = (HERE / 'src' / 'content.js').read_text(encoding='utf-8')
+units = sorted((HERE / 'src' / 'units').glob('*.js'))
+content = 'var UNITS = [];\n' + '\n'.join(u.read_text(encoding='utf-8') for u in units)
 
 # 1) 내용 점검: 중괄호 짝, 정답·오답 개수, 같은 말 겹침
 bad = []
@@ -28,7 +29,7 @@ for m in re.finditer(r"'([^'\n]*\{[^'\n]*)'", content):
 if bad:
     for why, line in bad: print('고칠 줄:', why, '→', line)
     sys.exit(1)
-n_lines = len(re.findall(r"\{[^}]*\|[^}]*\}", content))
+n_lines = len(re.findall(r"^\s*\['[^'\n]*\{[^}]*\|[^}]*\}", content, flags=re.M))
 
 # 2) 글꼴 자르기
 chars = set(app + content) | {chr(c) for c in range(0x20, 0x7f)} | set('0123456789')
@@ -50,9 +51,9 @@ head, body = page.split('<!--BODY-->')
 full = ('<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
         '<meta name="theme-color" content="#fffefc">\n'
-        '<meta property="og:title" content="쌤 노트 채점 · 전기와 자기">\n'
-        '<meta property="og:description" content="손글씨 단권화에 섞인 틀린 줄을 찾아 빨간 펜으로 고쳐요.">\n'
+        '<meta property="og:title" content="쌤 노트 채점">\n'
+        '<meta property="og:description" content="손글씨 단권화에 섞인 틀린 줄을 찾아 빨간 펜으로 고쳐요. 전기와 자기 · 별과 우주">\n'
         + head + '</head>\n<body>\n' + body.strip() + '\n</body>\n</html>\n')
 (HERE / 'index.html').write_text(full, encoding='utf-8')
-print(f'문제 줄 {n_lines}개 · 글자 {len(have)}개 → 글꼴 {len(buf.getvalue())/1024:.0f} KB · index.html {len(full.encode("utf-8"))/1024:.0f} KB')
+print(f'단원 파일 {len(units)}개 · 문제 줄 {n_lines}개 · 글자 {len(have)}개 → 글꼴 {len(buf.getvalue())/1024:.0f} KB · index.html {len(full.encode("utf-8"))/1024:.0f} KB')
 print('글꼴에 없는 글자(기본 글꼴로 보임):', ''.join(miss) or '없음')
