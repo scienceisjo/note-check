@@ -1,4 +1,4 @@
-<title>쌤 노트 채점</title>
+<title>Handy Note</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /*__FONT__*/
@@ -36,7 +36,8 @@ svg{display:block}
 .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;color:var(--gray);font-size:17px}
 
 /* 처음 화면 */
-.title{font-size:46px;line-height:1.15;margin-top:10px;padding-bottom:8px;border-bottom:1.5px solid var(--green)}
+.title{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px;font-size:46px;line-height:1.15;margin-top:10px;padding-bottom:8px;border-bottom:1.5px solid var(--green)}
+.title small{font-size:19px;color:var(--gray)}
 .lead{margin-top:12px;font-size:21px;color:var(--gray)}
 .units{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .unit{padding:2px 14px 4px;font-size:25px;color:var(--gray);border:1.8px dashed var(--faint);border-radius:var(--sketch2)}
@@ -215,7 +216,7 @@ svg{display:block}
 
   <section class="scr" id="home">
     <div class="top"><span>중2 과학 · 손글씨 단권화</span><span>@science_is_jo</span></div>
-    <h1 class="title">쌤 노트 채점</h1>
+    <h1 class="title">Handy Note<small>손 안에서 공부하기</small></h1>
     <p class="lead">손글씨 단권화에 틀린 설명을 섞어 놨어요.<br>찾아서 빨간 펜으로 고쳐 보세요.</p>
     <div class="units" id="units"></div>
     <p class="ask">어디를 볼까요?</p>
@@ -702,7 +703,8 @@ svg{display:block}
     x.textBaseline = 'alphabetic';
     x.fillStyle = css('--gray'); x.font = F(40); x.textAlign = 'left'; x.fillText(R.head, 70, 112);
     x.textAlign = 'right'; x.fillText('@science_is_jo', W - 70, 112);
-    x.fillStyle = css('--ink'); x.font = F(92); x.textAlign = 'left'; x.fillText('쌤 노트 채점', 70, 250);
+    x.fillStyle = css('--ink'); x.font = F(92); x.textAlign = 'left'; x.fillText('Handy Note', 70, 250);
+    x.fillStyle = css('--gray'); x.font = F(40); x.textAlign = 'right'; x.fillText('손 안에서 공부하기', W - 70, 250); x.textAlign = 'left';
     x.strokeStyle = css('--green'); x.lineWidth = 3; x.beginPath(); x.moveTo(70, 286); x.lineTo(W - 70, 286); x.stroke();
     x.font = F(54); var mw = x.measureText(R.mode).width;
     x.fillStyle = css('--hl-green'); x.fillRect(62, 366, mw + 16, 30);

@@ -1,4 +1,4 @@
-"""쌤 노트 채점 — 한 파일로 묶기.
+"""Handy Note(옛 이름 쌤 노트 채점) — 한 파일로 묶기.
     python build.py
 src/app.html(화면) + src/figs.js · src/figs_note.js(문제 그림, 뒤쪽은 tools/note_figs.py 가 노트 PDF 에서 옮긴 것) + src/units/*.js(단원마다 파일 하나) + font/NanumBaReunHiPi.ttf(쓰인 글자만 잘라 넣음)
   → index.html     : 그대로 올리면 되는 완성 파일(GitHub Pages 등)
@@ -65,7 +65,7 @@ head, body = page.split('<!--BODY-->')
 full = ('<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
         '<meta name="theme-color" content="#fffefc">\n'
-        '<meta property="og:title" content="쌤 노트 채점">\n'
+        '<meta property="og:title" content="Handy Note · 손 안에서 공부하기">\n'
         '<meta property="og:description" content="손글씨 단권화에 섞인 틀린 설명을 찾아 빨간 펜으로 고쳐요. 전기와 자기 · 별과 우주">\n'
         + head + '</head>\n<body>\n' + body.strip() + '\n</body>\n</html>\n')
 (HERE / 'index.html').write_text(full, encoding='utf-8')
