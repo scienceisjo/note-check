@@ -17,7 +17,7 @@ html,body{height:100%;margin:0}
 body{
   background-color:var(--paper);
   background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
-  background-size:18px 18px;
+  background-size:calc(18px * var(--z,1)) calc(18px * var(--z,1));
   color:var(--ink);font-family:var(--hand);font-size:20px;line-height:1.4;font-synthesis:none;
   -webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;
   -webkit-user-select:none;user-select:none;touch-action:manipulation;overscroll-behavior:none;
@@ -28,7 +28,8 @@ p,h1,h2{margin:0;font-weight:400}
 svg{display:block}
 
 .app{
-  max-width:460px;min-height:100%;margin:0 auto;box-sizing:border-box;display:flex;flex-direction:column;
+  /* --z = 화면 배율(휴대폰 1, 태블릿은 폭·높이에 맞춰 커진다. 맨 아래 fit() 이 정한다) */
+  zoom:var(--z,1);max-width:460px;min-height:calc(100% / var(--z,1));margin:0 auto;box-sizing:border-box;display:flex;flex-direction:column;
   padding-block:14px 16px;
   padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));
 }
@@ -192,7 +193,7 @@ svg{display:block}
 .rk-foot{margin-top:10px;font-size:17px;color:var(--faint)}
 
 /* 결과 카드 */
-.sheet{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;box-sizing:border-box;
+.sheet{zoom:var(--z,1);position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;box-sizing:border-box;
   padding:calc(16px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));
   background:rgba(18,23,24,.72)}
 .sheet img{max-width:100%;max-height:68%;border:1.6px solid var(--ink);background:var(--paper);-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}
@@ -648,7 +649,7 @@ svg{display:block}
   });
   card.addEventListener('pointermove', function (e) {
     if (!drag) return;
-    var dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.dx = dx;
+    var dx = (e.clientX - drag.x) / ZOOM, dy = (e.clientY - drag.y) / ZOOM; drag.dx = dx;      // 손가락이 간 만큼만 카드가 가게 배율로 나눈다
     card.style.transform = 'translate(' + dx + 'px,' + dy * 0.25 + 'px) rotate(' + dx / 20 + 'deg)';
     $('.st-o', card).style.opacity = Math.max(0, Math.min(1, dx / 70));
     $('.st-x', card).style.opacity = Math.max(0, Math.min(1, -dx / 70));
@@ -804,6 +805,22 @@ svg{display:block}
     submitScore(v.board, 0, 0).then(function (d) { paintRank(v.el, v.board, d, v.head); })
       .catch(function () { if (c) paintRank(v.el, v.board, c.d, v.head); });
   });
+
+  /* ── 화면 크기 맞추기 ──
+     화면은 휴대폰 크기(폭 460)로 짰다. 태블릿·큰 화면에서는 폭과 높이 가운데 빠듯한 쪽에 맞춰 통째로 키운다.
+     높이 기준 640 은 스피드 OX퀴즈 한 화면(시간 줄·카드·단추)이 스크롤 없이 들어가는 높이다. */
+  var ZOOM = 1;
+  function fit() {
+    var z = Math.max(1, Math.min(window.innerWidth / 470, window.innerHeight / 640, 2.2));
+    if (Math.abs(z - ZOOM) < 0.004 && fit.done) return;
+    ZOOM = z; fit.done = true;
+    document.documentElement.style.setProperty('--z', ZOOM.toFixed(3));
+  }
+  /* 돌리거나 창 크기가 바뀌면 다시 맞춘다(기기마다 알려 주는 방식이 달라서 여러 신호를 다 듣는다) */
+  window.addEventListener('resize', fit); window.addEventListener('orientationchange', function () { setTimeout(fit, 250); });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', fit);
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(document.documentElement);
+  fit();
 
   renderHome();
 })();
