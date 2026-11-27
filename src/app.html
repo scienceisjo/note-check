@@ -71,7 +71,7 @@ svg{display:block}
 .bar .num{color:var(--blue);min-width:4.5em;text-align:right}
 .hint{margin-top:8px;color:var(--gray);font-size:19px;min-height:1.4em}
 
-/* 틀린 줄 잡기 */
+/* 틀린 설명 고르기 */
 .note{position:relative;margin-top:10px;padding:16px 12px 10px 10px;background:var(--card);border:1.6px solid var(--ink);border-radius:var(--sketch);box-shadow:3px 4px 0 rgba(18,23,24,.08)}
 .note.in{animation:drop .22s ease-out}
 .note h2{font-size:26px;line-height:1.3;color:var(--green);padding-left:6px}
@@ -105,7 +105,7 @@ svg{display:block}
 .btn.pri{background:var(--hl-green)}
 .btn.quiet{border:0;box-shadow:none;background:none;font-size:20px;color:var(--gray);border-bottom:1px dashed var(--gray);border-radius:0;padding:4px 1px}
 
-/* 쓱 넘기기 */
+/* 스피드 OX퀴즈 */
 .time{display:flex;align-items:center;gap:10px;margin-top:8px;color:var(--gray);font-size:18px}
 .time .line{flex:1;height:5px;border-radius:3px;background:var(--grid);overflow:hidden}
 .time .line i{display:block;height:100%;width:100%;background:var(--ink);transform-origin:left center;border-radius:3px}
@@ -154,6 +154,24 @@ svg{display:block}
 .acts{position:sticky;bottom:0;margin-top:auto;padding:22px 0 4px;display:flex;gap:9px;background:linear-gradient(transparent,var(--paper) 30%)}
 .acts .btn{flex:1 1 0;white-space:nowrap;font-size:22px;padding:9px 6px 10px}
 
+/* 이번 주 랭킹 */
+.ranklink{color:var(--blue);border-bottom-color:var(--blue);margin-top:10px}
+.rk{margin-top:20px}
+.rk-sub{margin-top:4px;font-size:20px;color:var(--gray)}
+.rk-me{margin-top:6px;font-size:20px;color:var(--gray)}
+.rk-me b{font-weight:400;color:var(--ink)}
+.rk-re{margin-left:10px;font-size:18px;color:var(--blue);border-bottom:1px dashed var(--blue)}
+.rk-my{margin-top:2px;font-size:25px;color:var(--pen)}
+.rk-list{list-style:none;margin:8px 0 0;padding:0}
+.rk-list li{display:flex;align-items:baseline;gap:10px;padding:6px 2px;font-size:22px;border-bottom:1px dashed var(--grid)}
+.rk-n{flex:none;width:1.7em;text-align:right;color:var(--gray);font-variant-numeric:tabular-nums}
+.rk-list li:nth-child(-n+3) .rk-n{color:var(--pen)}
+.rk-nick{flex:1;min-width:0}
+.rk-list li.me .rk-nick span{background:linear-gradient(transparent 46%,var(--hl-yellow) 46%,var(--hl-yellow) 94%,transparent 94%);padding:0 2px}
+.rk-s{flex:none;color:var(--blue);white-space:nowrap;font-variant-numeric:tabular-nums}
+.rk-empty{margin-top:8px;font-size:21px;color:var(--gray)}
+.rk-foot{margin-top:10px;font-size:17px;color:var(--faint)}
+
 /* 결과 카드 */
 .sheet{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;box-sizing:border-box;
   padding:calc(16px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));
@@ -180,15 +198,16 @@ svg{display:block}
   <section class="scr" id="home">
     <div class="top"><span>중2 과학 · 손글씨 단권화</span><span>@science_is_jo</span></div>
     <h1 class="title">쌤 노트 채점</h1>
-    <p class="lead">손글씨 단권화에 틀린 줄을 섞어 놨어요.<br>찾아서 빨간 펜으로 고쳐 보세요.</p>
+    <p class="lead">손글씨 단권화에 틀린 설명을 섞어 놨어요.<br>찾아서 빨간 펜으로 고쳐 보세요.</p>
     <div class="units" id="units"></div>
     <p class="ask">어디를 볼까요?</p>
     <div class="picks" id="picks"></div>
     <div class="modes">
-      <button class="mode" id="goCatch"><b>틀린 줄 잡기 <i id="bestCatch"></i></b><span>노트 한 토막에서 틀린 줄을 찾아 눌러요.</span></button>
-      <button class="mode" id="goSwipe"><b>쓱 넘기기 60초 <i id="bestSwipe"></i></b><span>맞으면 오른쪽, 틀리면 왼쪽으로 밀어요.</span></button>
+      <button class="mode" id="goCatch"><b>틀린 설명 고르기 <i id="bestCatch"></i></b><span>노트 한 토막에서 틀린 설명을 골라 눌러요.</span></button>
+      <button class="mode" id="goSwipe"><b>스피드 OX퀴즈 <i id="bestSwipe"></i></b><span>60초 동안 맞으면 O, 틀리면 X를 골라요.</span></button>
     </div>
     <button class="again" id="goWeak" hidden></button>
+    <button class="again ranklink" id="goRank" hidden></button>
     <div class="homefoot"><button id="snd"></button><span>글꼴 나눔손글씨 바른히피</span></div>
   </section>
 
@@ -213,7 +232,7 @@ svg{display:block}
       <button class="oxb o" id="sayO"><svg viewBox="0 0 24 24"><path d="M12.5 3.6C7.6 3.2 3.6 7 3.7 12c.1 4.9 3.9 8.5 8.6 8.4 4.8-.1 8.3-3.9 8.1-8.7-.2-4.3-3.3-7.6-7.4-8.1" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>맞아요</button>
     </div>
     <div class="ox" id="oxGo" hidden><button class="oxb go" id="sGo">넘기기</button></div>
-    <p class="hint" id="sHint">카드를 밀어도 되고, 아래 단추를 눌러도 돼요.</p>
+    <p class="hint" id="sHint">카드를 오른쪽(O)·왼쪽(X)으로 밀어도 돼요.</p>
   </section>
 
   <section class="scr" id="result" hidden>
@@ -223,13 +242,21 @@ svg{display:block}
     <p class="big-l" id="rBigL"></p>
     <p class="stat" id="rStat"></p>
     <p class="say" id="rSay"></p>
-    <p class="rev-h" id="rRevH" hidden><span class="hl-g">다시 볼 줄</span></p>
+    <div class="rk" id="rRank" hidden></div>
+    <p class="rev-h" id="rRevH" hidden><span class="hl-g">다시 볼 설명</span></p>
     <div class="rev" id="rRev"></div>
     <div class="acts">
       <button class="btn pri" id="rAgain">한 번 더</button>
       <button class="btn" id="rCard">결과 카드</button>
       <button class="btn" data-home>처음으로</button>
     </div>
+  </section>
+
+  <section class="scr" id="rank" hidden>
+    <div class="bar"><button class="back" data-home>← 처음으로</button><span class="mid"></span><span class="num"></span></div>
+    <p class="res-h"><span class="hl-g">이번 주 랭킹</span></p>
+    <p class="rk-sub" id="kWhere"></p>
+    <div class="rk" id="kBody"></div>
   </section>
 </div>
 
@@ -341,7 +368,7 @@ svg{display:block}
   /* ── 화면 바꾸기 ── */
   var G = null;
   function show(id) {
-    ['home', 'catch', 'swipe', 'result'].forEach(function (x) { $('#' + x).hidden = x !== id; });
+    ['home', 'catch', 'swipe', 'result', 'rank'].forEach(function (x) { $('#' + x).hidden = x !== id; });
     window.scrollTo(0, 0);
   }
   function goHome() {
@@ -357,14 +384,19 @@ svg{display:block}
     }).join('');
     $('#picks').innerHTML = chaps().map(function (c) {
       var n = LINES.filter(inCh(c.id)).length;
-      return '<button class="pick" data-ch="' + c.id + '" aria-pressed="' + (c.id === S.ch) + '"><span class="box">' + ICON.check + '</span><span class="pk-t">' + esc(c.name) + '</span><span class="pk-n">' + n + '줄</span></button>';
+      return '<button class="pick" data-ch="' + c.id + '" aria-pressed="' + (c.id === S.ch) + '"><span class="box">' + ICON.check + '</span><span class="pk-t">' + esc(c.name) + '</span><span class="pk-n">' + n + '문장</span></button>';
     }).join('');
     var bc = S.best[scopeKey() + '.catch'], bs = S.best[scopeKey() + '.swipe'];
     $('#bestCatch').textContent = bc ? '최고 ' + bc.found + '/' + bc.total : '';
     $('#bestSwipe').textContent = bs ? '최고 ' + bs.score + '문장' : '';
     var w = LINES.filter(inCh(S.ch)).filter(function (l) { return S.weak[l.id]; }).length, b = $('#goWeak');
-    b.hidden = !w; b.textContent = '헷갈린 줄 ' + w + '개만 다시 보기';
+    b.hidden = !w; b.textContent = '헷갈린 설명 ' + w + '개만 다시 보기';
     $('#snd').textContent = S.sound ? '소리 켜짐' : '소리 꺼짐';
+    var gl = $('#goRank'), bd = scopeKey(); gl.hidden = true;
+    getBoard(bd).then(function (d) {
+      if (scopeKey() !== bd) return;
+      gl.textContent = '이번 주 OX퀴즈 랭킹' + (d.top.length ? ' · 1위 ' + d.top[0].score + '문장' : ' · 아직 비어 있어요'); gl.hidden = false;
+    }).catch(function () {});
   }
   $('#units').addEventListener('click', function (e) {
     var b = e.target.closest('.unit'); if (!b || b.dataset.unit === S.unit) return;
@@ -379,7 +411,7 @@ svg{display:block}
   $('#goWeak').addEventListener('click', function () { startCatch(true); });
   $('#goSwipe').addEventListener('click', startSwipe);
 
-  /* ── 틀린 줄 잡기 ── */
+  /* ── 틀린 설명 고르기 ── */
   function buildCatch(chId, weakOnly) {
     var isWeak = function (l) { return !!S.weak[l.id]; };
     var secs = shuffle(SECS.filter(inCh(chId)).filter(function (s) { return s.lines.some(function (l) { return l.alts && (!weakOnly || isWeak(l)); }); }));
@@ -411,7 +443,7 @@ svg{display:block}
   function renderPage() {
     var p = G.pages[G.pi];
     $('#cProg').textContent = (G.pi + 1) + ' / ' + G.pages.length;
-    $('#cHint').textContent = G.pi === 0 ? '틀린 줄을 찾아서 눌러요.' : '';
+    $('#cHint').textContent = G.pi === 0 ? '틀린 설명을 골라 눌러요.' : '';
     var note = $('#note');
     note.innerHTML = '<h2><span class="hl-g">' + esc(p.sec.t) + '</span></h2>' +
       (p.sec.ref ? '<p class="ref">' + esc(p.sec.ref) + '</p>' : '') +
@@ -423,8 +455,8 @@ svg{display:block}
   }
   function updateCatch() {
     var p = G.pages[G.pi], w = p.rows.filter(function (r) { return r.wrong; });
-    $('#cScore').textContent = '찾은 줄 ' + G.found;
-    $('#cLeft').innerHTML = '틀린 줄 ' + w.map(function (r) { return r.state === 'fixed' ? ICON.check.replace('<svg', '<svg class="got"') : ICON.ring; }).join('');
+    $('#cScore').textContent = '찾은 설명 ' + G.found;
+    $('#cLeft').innerHTML = '틀린 설명 ' + w.map(function (r) { return r.state === 'fixed' ? ICON.check.replace('<svg', '<svg class="got"') : ICON.ring; }).join('');
     $('#cSkip').hidden = p.done;
     var nx = $('#cNext'); nx.hidden = !p.done; nx.textContent = G.pi + 1 < G.pages.length ? '다음 장' : '결과 보기';
   }
@@ -452,7 +484,7 @@ svg{display:block}
       r.state = 'ok'; G.miss++; p.missed = true; S.weak[r.line.id] = 1; G.review.push({ line: r.line, wrong: 0 });
       b.classList.add('ok', 'shake'); b.disabled = true;
       b.querySelector('.mk').innerHTML = ICON.ring;
-      b.querySelector('.tx').insertAdjacentHTML('beforeend', '<span class="tag">맞는 줄</span>');
+      b.querySelector('.tx').insertAdjacentHTML('beforeend', '<span class="tag">맞는 설명</span>');
       sfx.bad(); buzz([20, 40, 20]);
     }
     updateCatch();
@@ -477,14 +509,14 @@ svg{display:block}
     save();
     var ratio = G.found / G.total;
     showResult({
-      mode: G.weakOnly ? '헷갈린 줄 다시 보기' : '틀린 줄 잡기', big: G.found + ' / ' + G.total, bigL: '찾은 틀린 줄',
+      mode: G.weakOnly ? '헷갈린 설명 다시 보기' : '틀린 설명 고르기', big: G.found + ' / ' + G.total, bigL: '찾은 틀린 설명',
       stat: '헛짚음 ' + G.miss + '번 · ' + fmt(sec), isBest: isBest,
       say: ratio === 1 && !G.miss ? '하나도 안 놓쳤어요.' : ratio === 1 ? '다 찾았어요. 헛짚음만 줄여요.' : ratio >= 0.6 ? '조금만 더 보면 돼요.' : '노트를 한 번 더 읽고 와요.',
       review: G.review, again: (function (w) { return function () { startCatch(w && LINES.filter(inCh(S.ch)).some(function (l) { return S.weak[l.id]; })); }; })(G.weakOnly)
     });
   });
 
-  /* ── 쓱 넘기기 ── */
+  /* ── 스피드 OX퀴즈 ── */
   var card = $('#card'), DUR = 60000;
   /* 흐른 시간은 멈추거나 다시 갈 때 그 자리에서 셈한다(똑딱 간격이 늘어져도 어긋나지 않게). */
   function settle(g) { var now = Date.now(); if (!g.paused) g.left -= now - g.last; g.last = now; }
@@ -569,13 +601,19 @@ svg{display:block}
     var key = G.key + '.swipe', b = S.best[key], isBest = false;
     if (!b || G.score > b.score) { S.best[key] = { score: G.score, combo: G.maxCombo }; isBest = !!b; }
     save();
-    var acc = G.n ? G.score / G.n : 0;
+    var acc = G.n ? G.score / G.n : 0, bd = G.key, sc = G.score, cb = G.maxCombo;
     showResult({
-      mode: '쓱 넘기기 60초', big: String(G.score), bigL: '맞힌 문장', isBest: isBest,
+      mode: '스피드 OX퀴즈', big: String(G.score), bigL: '맞힌 문장', isBest: isBest,
       stat: '최고 ' + G.maxCombo + '연속 · 정답률 ' + Math.round(acc * 100) + '%',
-      say: !G.n ? '한 장도 안 넘겼어요.' : acc === 1 ? '하나도 안 틀렸어요.' : acc >= 0.9 ? '거의 안 틀렸어요.' : acc >= 0.7 ? '헷갈린 줄만 다시 봐요.' : '천천히 읽고 넘겨요.',
+      say: !G.n ? '한 장도 안 넘겼어요.' : acc === 1 ? '하나도 안 틀렸어요.' : acc >= 0.9 ? '거의 안 틀렸어요.' : acc >= 0.7 ? '헷갈린 설명만 다시 봐요.' : '천천히 읽고 넘겨요.',
       review: G.review, again: startSwipe
     });
+    var R = LAST;
+    submitScore(bd, sc, cb).then(function (d) {
+      if (LAST !== R) return;
+      if (d.me) R.rank = d.me.rank;
+      paintRank($('#rRank'), bd, d, '<p class="rev-h"><span class="hl-g">이번 주 랭킹</span></p>'); $('#rRank').hidden = false;
+    }).catch(function () {});
   }
   $('#sayO').addEventListener('click', function () { answer(true); });
   $('#sayX').addEventListener('click', function () { answer(false); });
@@ -621,7 +659,7 @@ svg{display:block}
     $('#rWhere').textContent = R.where; $('#rMode').textContent = R.mode;
     $('#rBig').textContent = R.big; $('#rBigL').textContent = R.bigL;
     $('#rStat').innerHTML = esc(R.stat) + (R.isBest ? ' <span class="newbest">· 내 최고 기록</span>' : '');
-    $('#rSay').textContent = R.say;
+    $('#rSay').textContent = R.say; $('#rRank').hidden = true;
     var seen = {}, list = R.review.filter(function (v) { if (seen[v.line.id]) return false; seen[v.line.id] = 1; return true; });
     $('#rRevH').hidden = !list.length;
     $('#rRev').innerHTML = list.map(function (v) {
@@ -659,7 +697,7 @@ svg{display:block}
     x.bezierCurveTo(W / 2 - bw * 1.08, 580, W / 2 - bw * 0.3, 470, W / 2 + bw * 0.5, 500);
     x.stroke();
     x.fillStyle = css('--gray'); x.font = F(52); x.fillText(R.bigL, W / 2, 1000);
-    x.fillStyle = css('--ink'); x.font = F(50); x.fillText(R.stat, W / 2, 1076);
+    x.fillStyle = css('--ink'); x.font = F(50); x.fillText(R.stat + (R.rank ? ' · 이번 주 ' + R.rank + '위' : ''), W / 2, 1076);
     x.save(); x.translate(W / 2, 1180); x.rotate(-0.05); x.fillStyle = css('--pen'); x.font = F(64); x.fillText(R.say, 0, 0); x.restore();
     x.strokeStyle = css('--gray'); x.lineWidth = 2; x.beginPath(); x.moveTo(70, 1254); x.lineTo(W - 70, 1254); x.stroke();
     x.fillStyle = css('--gray'); x.font = F(36); x.textAlign = 'left'; x.fillText('중2 과학 · 손글씨 단권화', 70, 1306);
@@ -685,6 +723,65 @@ svg{display:block}
     cardCanvas.toBlob(function (blob) {
       try { navigator.share({ files: [new File([blob], 'note-score.png', { type: 'image/png' })] }).catch(function () {}); } catch (e) {}
     }, 'image/png');
+  });
+
+  /* ── 이번 주 랭킹(스피드 OX퀴즈) ──
+     서버(server/rank_setup.sql 을 돌린 Supabase)가 없거나 인터넷이 끊기면 랭킹 칸은 그냥 숨는다.
+     별명은 낱말 번호로만 보낸다(글자로 친 이름은 받지 않는다). ADJ · NOUN 은 SQL 의 nc_nick 과 같아야 한다. */
+  var RANK = { url: 'https://vbvtnmnodeoocbbjauap.supabase.co', key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZidnRubW5vZGVvb2NiYmphdWFwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk0OTQ0OTYsImV4cCI6MjA5NTA3MDQ5Nn0.dvuRrt3qw2Tya_QwGbcXrmGPdfDgI4xmgyH8UjU73Nc', down: 0, view: null };
+  var ADJ = ['빠른', '조용한', '용감한', '졸린', '배고픈', '꼼꼼한', '느긋한', '반짝이는', '씩씩한', '엉뚱한', '차분한', '든든한', '수줍은', '신난', '똑똑한', '날쌘', '포근한', '당찬', '말랑한', '튼튼한'];
+  var NOUN = ['전자', '원자핵', '전구', '건전지', '나침반', '자석', '코일', '전동기', '스피커', '번개', '혜성', '성운', '성단', '은하', '북극성', '리겔', '시리우스', '망원경', '탐사차', '누리호'];
+  function uuid() {
+    try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) { var r = rand(16); return (c === 'x' ? r : (r & 3) | 8).toString(16); });
+  }
+  var newNick = function () { return { a: rand(ADJ.length), n: rand(NOUN.length), num: 10 + rand(90) }; };
+  function me() {
+    var m = S.me;
+    if (!m || !/^[0-9a-f-]{36}$/.test(m.id || '') || !ADJ[m.a] || !NOUN[m.n] || !(m.num >= 10 && m.num <= 99)) { m = newNick(); m.id = uuid(); S.me = m; save(); }
+    return m;
+  }
+  var nickOf = function (m) { return ADJ[m.a] + ' ' + NOUN[m.n] + ' ' + m.num; };
+  function rpc(fn, body) {
+    if (!RANK.url || !window.fetch || Date.now() - RANK.down < 60000) return Promise.reject(new Error('rank off'));
+    return fetch(RANK.url + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: RANK.key, Authorization: 'Bearer ' + RANK.key }, body: JSON.stringify(body) })
+      .then(function (r) { if (!r.ok) throw new Error('rank ' + r.status); return r.json(); })
+      .then(function (d) { if (!d || !Array.isArray(d.top)) throw new Error('rank shape'); return d; })
+      .catch(function (e) { RANK.down = Date.now(); throw e; });
+  }
+  var rankCache = {};
+  function keep(board) { return function (d) { rankCache[board] = { t: Date.now(), d: d }; return d; }; }
+  function getBoard(board) {
+    var c = rankCache[board]; if (c && Date.now() - c.t < 30000) return Promise.resolve(c.d);
+    return rpc('nc_board', { p_board: board, p_device: me().id }).then(keep(board));
+  }
+  function submitScore(board, score, combo) {
+    var m = me();
+    return rpc('nc_submit', { p_board: board, p_device: m.id, p_a: m.a, p_n: m.n, p_num: m.num, p_score: score, p_combo: combo }).then(keep(board));
+  }
+  function rankHTML(d) {
+    var h = '<p class="rk-me">내 별명 <b>' + esc(nickOf(me())) + '</b><button class="rk-re" data-renick>바꾸기</button></p>';
+    if (d.me) h += '<p class="rk-my">' + d.me.rank + '위 · ' + d.total + '명 중</p>';
+    if (!d.top.length) h += '<p class="rk-empty">아직 아무도 없어요. 스피드 OX퀴즈를 하면 여기에 올라가요.</p>';
+    else h += '<ol class="rk-list">' + d.top.map(function (r) {
+      return '<li' + (r.me ? ' class="me"' : '') + '><span class="rk-n">' + r.rank + '</span><span class="rk-nick"><span>' + esc(r.nick) + '</span></span><span class="rk-s">' + r.score + '문장</span></li>';
+    }).join('') + '</ol>';
+    return h + '<p class="rk-foot">스피드 OX퀴즈에서 맞힌 문장 수로 겨뤄요. 매주 월요일에 새로 시작해요.</p>';
+  }
+  function paintRank(el, board, d, head) { RANK.view = { el: el, board: board, head: head || '' }; el.innerHTML = (head || '') + rankHTML(d); }
+  $('#goRank').addEventListener('click', function () {
+    var bd = scopeKey(), body = $('#kBody');
+    $('#kWhere').textContent = unit().name + ' · ' + chName(S.ch) + ' · 스피드 OX퀴즈';
+    body.innerHTML = '<p class="rk-empty">불러오는 중이에요.</p>'; show('rank');
+    getBoard(bd).then(function (d) { paintRank(body, bd, d); })
+      .catch(function () { body.innerHTML = '<p class="rk-empty">랭킹을 불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.</p>'; });
+  });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('[data-renick]') || !RANK.view) return;
+    var v = RANK.view, old = me(), nw = newNick(); nw.id = old.id; S.me = nw; save();
+    var c = rankCache[v.board];
+    submitScore(v.board, 0, 0).then(function (d) { paintRank(v.el, v.board, d, v.head); })
+      .catch(function () { if (c) paintRank(v.el, v.board, c.d, v.head); });
   });
 
   renderHome();

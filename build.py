@@ -29,6 +29,13 @@ for m in re.finditer(r"'([^'\n]*\{[^'\n]*)'", content):
 if bad:
     for why, line in bad: print('고칠 줄:', why, '→', line)
     sys.exit(1)
+# 랭킹 별명 낱말: 화면(ADJ · NOUN)과 서버 SQL(nc_nick)이 순서까지 같아야 한다
+sql = (HERE / 'server' / 'rank_setup.sql').read_text(encoding='utf-8')
+words = lambda t: re.findall(r"'([^']+)'", t)
+js_adj, js_noun = (words(re.search(r'var %s = \[([^\]]+)\]' % k, app).group(1)) for k in ('ADJ', 'NOUN'))
+sql_adj, sql_noun = (words(x) for x in re.findall(r'array\[([^\]]+)\]', sql)[:2])
+if (js_adj, js_noun) != (sql_adj, sql_noun) or len(js_adj) != 20 or len(js_noun) != 20:
+    print('고칠 곳: 별명 낱말이 화면과 SQL 에서 다르다'); sys.exit(1)
 n_lines = len(re.findall(r"^\s*\['[^'\n]*\{[^}]*\|[^}]*\}", content, flags=re.M))
 
 # 2) 글꼴 자르기
@@ -52,7 +59,7 @@ full = ('<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
         '<meta name="theme-color" content="#fffefc">\n'
         '<meta property="og:title" content="쌤 노트 채점">\n'
-        '<meta property="og:description" content="손글씨 단권화에 섞인 틀린 줄을 찾아 빨간 펜으로 고쳐요. 전기와 자기 · 별과 우주">\n'
+        '<meta property="og:description" content="손글씨 단권화에 섞인 틀린 설명을 찾아 빨간 펜으로 고쳐요. 전기와 자기 · 별과 우주">\n'
         + head + '</head>\n<body>\n' + body.strip() + '\n</body>\n</html>\n')
 (HERE / 'index.html').write_text(full, encoding='utf-8')
 print(f'단원 파일 {len(units)}개 · 문제 줄 {n_lines}개 · 글자 {len(have)}개 → 글꼴 {len(buf.getvalue())/1024:.0f} KB · index.html {len(full.encode("utf-8"))/1024:.0f} KB')
