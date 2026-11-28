@@ -92,6 +92,10 @@ svg{display:block}
 .fig .t{font-size:19px;fill:var(--ink)}
 .fig .ts{font-size:15px;fill:var(--gray)}
 .fig .tr{font-size:19px;fill:var(--pen)}
+/* 움직이는 그림(svg.mv): op 는 움직일 때만, os 는 멈춰 있을 때만 보인다 */
+.fig .op{visibility:hidden}
+.fig.play .op{visibility:visible}
+.fig.play .os{visibility:hidden}
 .rows{display:flex;flex-direction:column;margin-top:8px}
 .row{display:flex;gap:6px;align-items:flex-start;width:100%;padding:8px 4px 8px 2px;font-size:23px;line-height:1.38;text-align:left;border-radius:8px}
 .row:not(:disabled):active{background:var(--press)}
@@ -385,6 +389,14 @@ svg{display:block}
     return esc(o.pre) + '<span class="slot">' + esc(o.alts[wrong]) + '</span><span class="fix">' + esc(o.alts[0]) + '</span>' + esc(o.post);
   }
   var figHTML = function (s) { return s.fig && FIGS[s.fig] ? '<div class="fig">' + FIGS[s.fig] + '</div>' : ''; };
+  /* 움직이는 그림은 답이 나온 뒤에 움직인다(figPlay). data-auto 가 붙은 그림만 처음부터 움직인다(figAuto). */
+  var CALM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function figRun(f) {
+    f.classList.add('play');
+    f.querySelectorAll('animate,animateTransform,animateMotion').forEach(function (a) { try { a.beginElement(); } catch (e) {} });
+  }
+  function figPlay(box) { var f = box.querySelector('.fig'); if (f && !CALM && f.querySelector('svg.mv') && !f.classList.contains('play')) figRun(f); }
+  function figAuto(box) { var f = box.querySelector('.fig'); if (f && !CALM && f.querySelector('svg.mv[data-auto]')) figRun(f); }
   var whyHTML = function (o) { return o.why ? '<span class="why">' + esc(o.why) + '</span>' : ''; };
 
   /* ── 저장(이 휴대폰 안에만) ── */
@@ -520,7 +532,7 @@ svg{display:block}
       '<div class="rows">' + p.rows.map(function (r, i) {
         return '<button class="row" data-i="' + i + '"><span class="mk">' + ICON.dot + '</span><span class="tx">' + lineHTML(r.line, r.wrong) + '</span></button>';
       }).join('') + '</div>';
-    note.classList.remove('in'); void note.offsetWidth; note.classList.add('in');
+    note.classList.remove('in'); void note.offsetWidth; note.classList.add('in'); figAuto(note);
     sfx.flip(); updateCatch(); window.scrollTo(0, 0);
   }
   function updateCatch() {
@@ -541,7 +553,7 @@ svg{display:block}
       var st = document.createElement('span'); st.className = 'stamp'; st.textContent = p.missed ? '찾았어요' : '다 찾았어요';
       $('#note').appendChild(st); setTimeout(sfx.done, 180);
     }
-    $('#cHint').textContent = '';
+    $('#cHint').textContent = ''; figPlay($('#note'));
   }
   $('#note').addEventListener('click', function (e) {
     var b = e.target.closest('.row'); if (!b || !G || G.mode !== 'catch') return;
@@ -622,7 +634,7 @@ svg{display:block}
       (line.sec.ref ? '<p class="ref">' + esc(line.sec.ref) + '</p>' : '') + figHTML(line.sec) +
       '<p class="tx">' + lineHTML(line, wrong) + '</p><p class="fb" hidden></p>' +
       '<span class="st st-o">맞아요</span><span class="st st-x">틀려요</span>';
-    void card.offsetWidth; card.classList.add('in');
+    void card.offsetWidth; card.classList.add('in'); figAuto(card);
     setWait(false);
   }
   function showFix(c, msg) {
@@ -630,6 +642,7 @@ svg{display:block}
     var fb = $('.fb', card); fb.hidden = false; fb.innerHTML = esc(msg) + whyHTML(c.line);
     card.style.transition = 'transform .15s'; card.style.transform = '';
     card.querySelectorAll('.st').forEach(function (s) { s.style.opacity = 0; });
+    figPlay(card);
   }
   function fly(dir) {
     var g = G;
