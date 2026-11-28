@@ -70,8 +70,8 @@ head, body = page.split('<!--BODY-->')
 full = ('<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
         '<meta name="theme-color" content="#fffefc">\n'
-        '<meta property="og:title" content="Handy Note · 손 안에서 공부하기">\n'
-        '<meta property="og:description" content="손글씨 단권화에 섞인 틀린 설명을 찾아 빨간 펜으로 고쳐요. 전기와 자기 · 별과 우주 · 동물과 에너지">\n'
+        '<meta property="og:title" content="Handy Note · 손 안에서 복습하기">\n'
+        '<meta property="og:description" content="동물과 에너지 · 전기와 자기 · 별과 우주. 틀린 설명을 찾아 누르면 빨간 펜으로 고쳐 줘요.">\n'
         + head + '</head>\n<body>\n' + body.strip() + '\n</body>\n</html>\n')
 (HERE / 'index.html').write_text(full, encoding='utf-8')
 print(f'단원 파일 {len(units)}개 · 문제 줄 {n_lines}개 · 글자 {len(have)}개 → 글꼴 {len(buf.getvalue())/1024:.0f} KB · index.html {len(full.encode("utf-8"))/1024:.0f} KB')

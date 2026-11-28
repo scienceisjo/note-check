@@ -267,10 +267,10 @@ svg{display:block}
 <div class="app" id="app">
 
   <section class="scr" id="home">
-    <div class="top"><span>중2 과학 · 손글씨 단권화</span><span>@science_is_jo</span></div>
-    <h1 class="title">Handy Note<small>손 안에서 공부하기</small></h1>
+    <div class="top"><span>중2 과학</span><span>@science_is_jo</span></div>
+    <h1 class="title">Handy Note<small>손 안에서 복습하기</small></h1>
     <div class="duel" id="duel" hidden></div>
-    <p class="lead">손글씨 단권화에 틀린 설명을 섞어 놨어요.<br>찾아서 빨간 펜으로 고쳐 보세요.</p>
+    <p class="lead">개념 정리 노트에 틀린 설명을 섞어 놨어요.<br>찾아서 빨간 펜으로 고쳐 보세요.</p>
     <div class="units" id="units"></div>
     <div class="plan" id="plan"></div>
     <p class="ask">어디를 볼까요?</p>
@@ -787,7 +787,7 @@ svg{display:block}
     x.fillStyle = css('--gray'); x.font = F(40); x.textAlign = 'left'; x.fillText(R.head, 70, 112);
     x.textAlign = 'right'; x.fillText('@science_is_jo', W - 70, 112);
     x.fillStyle = css('--ink'); x.font = F(92); x.textAlign = 'left'; x.fillText('Handy Note', 70, 250);
-    x.fillStyle = css('--gray'); x.font = F(40); x.textAlign = 'right'; x.fillText('손 안에서 공부하기', W - 70, 250); x.textAlign = 'left';
+    x.fillStyle = css('--gray'); x.font = F(40); x.textAlign = 'right'; x.fillText('손 안에서 복습하기', W - 70, 250); x.textAlign = 'left';
     x.strokeStyle = css('--green'); x.lineWidth = 3; x.beginPath(); x.moveTo(70, 286); x.lineTo(W - 70, 286); x.stroke();
     x.font = F(54); var mw = x.measureText(R.mode).width;
     x.fillStyle = css('--hl-green'); x.fillRect(62, 366, mw + 16, 30);
@@ -805,7 +805,7 @@ svg{display:block}
     if (R.beatName) { x.fillStyle = css('--blue'); x.font = F(44); x.fillText(R.beatName + '의 기록을 넘음', W / 2, 1128); }
     x.save(); x.translate(W / 2, 1186); x.rotate(-0.05); x.fillStyle = css('--pen'); x.font = F(64); x.fillText(R.say, 0, 0); x.restore();
     x.strokeStyle = css('--gray'); x.lineWidth = 2; x.beginPath(); x.moveTo(70, 1254); x.lineTo(W - 70, 1254); x.stroke();
-    x.fillStyle = css('--gray'); x.font = F(36); x.textAlign = 'left'; x.fillText('중2 과학 · 손글씨 단권화', 70, 1306);
+    x.fillStyle = css('--gray'); x.font = F(36); x.textAlign = 'left'; x.fillText('중2 과학', 70, 1306);
     x.textAlign = 'right'; x.fillText('@science_is_jo', W - 70, 1306);
     return c;
   }
