@@ -110,6 +110,7 @@ grant execute on function public.nc_week() to anon, authenticated;
 --   open = 화면을 연 횟수 · day = 그날 처음 연 기기 수(방문 기기) · new = 처음 온 기기 수
 --   src:ig 인스타 · src:th 쓰레드 · src:main 메인페이지 · src:vs 친구 도전장 · src:direct 주소를 직접 · src:etc 그 밖
 --   play:catch 틀린 설명 고르기 · play:swipe 스피드 OX퀴즈 · play:plan N일컷 을 시작한 횟수
+--   dl:elec · dl:star · dl:anim 손글씨 단권화 PDF 를 받은 횟수
 create table if not exists public.nc_visits (
   day date   not null,
   k   text   not null,
@@ -134,7 +135,7 @@ declare
 begin
   if p_keys is null or coalesce(array_length(p_keys, 1), 0) not between 1 and 6 then return; end if;
   foreach v_key in array p_keys loop
-    if v_key ~ '^(open|day|new|play:(catch|swipe|plan)|src:(ig|th|main|vs|direct|etc))$' then
+    if v_key ~ '^(open|day|new|play:(catch|swipe|plan)|src:(ig|th|main|vs|direct|etc)|dl:[a-z]{2,8})$' then
       insert into public.nc_visits as t (day, k, n) values (v_day, v_key, 1)
       on conflict (day, k) do update set n = t.n + 1;
     end if;
@@ -152,7 +153,8 @@ select v.day                                                          as "날짜
        coalesce(sum(v.n) filter (where v.k = 'src:th'), 0)            as "쓰레드",
        coalesce(sum(v.n) filter (where v.k = 'src:main'), 0)          as "메인페이지",
        coalesce(sum(v.n) filter (where v.k = 'src:vs'), 0)            as "친구 도전장",
-       coalesce(sum(v.n) filter (where v.k in ('src:direct', 'src:etc')), 0) as "직접·그 밖"
+       coalesce(sum(v.n) filter (where v.k in ('src:direct', 'src:etc')), 0) as "직접·그 밖",
+       coalesce(sum(v.n) filter (where v.k like 'dl:%'), 0)           as "단권화 받기"
 from public.nc_visits v
 group by v.day
 order by v.day desc;

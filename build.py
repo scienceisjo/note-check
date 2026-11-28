@@ -31,6 +31,11 @@ for m in re.finditer(r"'([^'\n]*\{[^'\n]*)'", content):
 if bad:
     for why, line in bad: print('고칠 줄:', why, '→', line)
     sys.exit(1)
+# 단원에 적은 단권화 PDF 가 notes/ 에 있는지
+for f in re.findall(r"note: \['([^']+)'", units_js):
+    if not (HERE / 'notes' / f).is_file():
+        print('고칠 곳: notes/ 에 없는 파일', f); sys.exit(1)
+
 # 토막에 적은 그림 이름이 figs.js 에 있는지
 have_figs = set(re.findall(r"^  (\w+):\s*$", figs, flags=re.M))
 lost = sorted(set(re.findall(r"\bfig: '(\w+)'", units_js)) - have_figs)   # 단원 파일에 적힌 이름만 본다

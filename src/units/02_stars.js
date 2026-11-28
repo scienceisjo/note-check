@@ -1,7 +1,7 @@
 /* 별과 우주 — 손글씨 단권화(6쪽)의 문장을 한 줄씩 옮긴 것. 줄 쓰는 법은 01_electric.js 머리말.
    색깔별 대표 별 이름은 학교마다 다루는 범위가 달라서, 줄 안에 색을 같이 적은 것만 넣었다. */
 UNITS.push({
-  id: 'star', no: '', name: '별과 우주',
+  id: 'star', no: '', name: '별과 우주', note: ['stars.pdf', 6],
   chapters: [
     {
       id: 's1', name: '별까지의 거리',

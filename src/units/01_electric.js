@@ -7,7 +7,7 @@
    ref 는 그 토막의 줄을 읽을 때 꼭 필요한 조건·자료(대전열 등)다.
    fig 는 그 토막 문제 위에 붙일 그림 이름이다(그림은 src/figs.js). */
 UNITS.push({
-  id: 'elec', no: 'VII', name: '전기와 자기',
+  id: 'elec', no: 'VII', name: '전기와 자기', note: ['electric.pdf', 6],
   chapters: [
     {
       id: 'c1', name: '전기의 발생',
