@@ -402,6 +402,8 @@ svg{display:block}
   /* ── 저장(이 휴대폰 안에만) ── */
   var KEY = 'ssaem-note-chaejeom-v1';
   var S = { best: {}, weak: {}, plan: {}, sound: true, unit: UNITS[0].id, ch: UNITS[0].chapters[0].id };
+  var FRESH = false;   /* 이 기기에 저장된 것이 하나도 없으면 처음 온 기기다(방문 세기에서 쓴다) */
+  try { FRESH = localStorage.getItem(KEY) === null; } catch (e) {}
   try { var saved = JSON.parse(localStorage.getItem(KEY) || '{}'); for (var k in saved) S[k] = saved[k]; } catch (e) {}
   if (!UNITS.some(function (u) { return u.id === S.unit; })) S.unit = UNITS[0].id;
   if (!chaps().some(function (c) { return c.id === S.ch; })) S.ch = unit().chapters[0].id;
@@ -520,7 +522,7 @@ svg{display:block}
     if (!pages.length) return;
     G = { mode: 'catch', ch: S.ch, key: scopeKey(), weakOnly: weakOnly, pages: pages, pi: 0, found: 0, miss: 0, t0: Date.now(), review: [],
       total: pages.reduce(function (a, p) { return a + p.rows.filter(function (r) { return r.wrong; }).length; }, 0) };
-    ac(); show('catch'); renderPage();
+    ac(); show('catch'); renderPage(); hit(['play:catch']);
   }
   function renderPage() {
     var p = G.pages[G.pi];
@@ -607,7 +609,7 @@ svg{display:block}
     var pool = shuffle(LINES.filter(inCh(S.ch)));
     if (!pool.length) return;
     G = { mode: 'swipe', ch: S.ch, key: scopeKey(), duel: DUEL && DUEL.board === scopeKey() ? DUEL : null, missRun: 0, pool: pool, i: 0, score: 0, n: 0, combo: 0, maxCombo: 0, left: DUR, last: Date.now(), paused: false, review: [], card: null, over: false };
-    ac(); show('swipe'); $('#sStamp').hidden = true;
+    ac(); show('swipe'); $('#sStamp').hidden = true; hit(['play:swipe']);
     $('#sChap').textContent = chName(S.ch); $('#sHint').hidden = false;
     nextCard(); hud();
     var g = G;
@@ -873,6 +875,33 @@ svg{display:block}
       .catch(function () { if (c) paintRank(v.el, v.board, c.d, v.head); });
   });
 
+  /* ── 방문 세기 ──
+     누가 왔는지는 보내지 않는다. 날짜마다 몇 번 열렸는지, 어디서 왔는지(인스타·쓰레드…), 게임을 몇 번 시작했는지만 서버에 1 씩 더한다.
+     공개 주소에서만 세고, 서버에 server/rank_setup.sql 이 없으면 조용히 넘어간다. 주소 뒤에 ?s=ig · ?s=th · ?s=main 을 붙이면 그 출처로 센다. */
+  var COUNT = location.hostname === 'scienceisjo.github.io' && !navigator.webdriver;
+  function hit(keys) {
+    if (!COUNT || !window.fetch) return;
+    try {
+      fetch(RANK.url + '/rest/v1/rpc/nc_hit', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: RANK.key, Authorization: 'Bearer ' + RANK.key }, body: JSON.stringify({ p_keys: keys }) }).catch(function () {});
+    } catch (e) {}
+  }
+  function whence() {
+    var q = ''; try { q = (new URLSearchParams(location.search).get('s') || '').toLowerCase(); } catch (e) {}
+    if (/^(ig|th|main)$/.test(q)) return q;
+    if (/[?&]vs=/.test(location.search)) return 'vs';
+    var r = (document.referrer || '').toLowerCase();
+    if (!r) return 'direct';
+    if (r.indexOf('instagram') >= 0) return 'ig';
+    if (r.indexOf('threads') >= 0) return 'th';
+    if (r.indexOf('/scienceclass') >= 0 || r.indexOf('joo.is') >= 0) return 'main';
+    return 'etc';
+  }
+  (function () {
+    var day = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10), keys = ['open'];   /* 한국 날짜 */
+    if (S.seen !== day) { keys.push('day', 'src:' + whence()); if (FRESH) keys.push('new'); S.seen = day; save(); }
+    hit(keys);
+  })();
+
   /* ── 쌤 한마디 도장 ── 스피드 OX퀴즈에서 연속으로 맞힌 수에 따라 찍힌다. */
   var SAY = { 5: '오, 자네 제법인데', 10: '수업 시간에 안 졸았구만', 15: '자네, 노트를 통째로 외웠나', 20: '자네가 대신 수업해도 되겠어', 30: '자네 혹시 선생인가' };
   var SAY_MISS = '자네… 어제 뭐 했나', SAY_BREAK = '아깝군, 자네';
@@ -1009,7 +1038,7 @@ svg{display:block}
     var pages = buildPlanPages(days[day]);
     G = { mode: 'catch', ch: 'all', key: scopeKey(), weakOnly: false, plan: { unit: S.unit, n: pl.n, day: day }, pages: pages, pi: 0, found: 0, miss: 0, t0: Date.now(), review: [],
       total: pages.reduce(function (a, pg) { return a + pg.rows.filter(function (r) { return r.wrong; }).length; }, 0) };
-    ac(); show('catch'); renderPage();
+    ac(); show('catch'); renderPage(); hit(['play:plan']);
   }
   /* 복습: 끝낸 날의 토막에서, 틀렸던 설명이 많은 토막부터 다섯 장. 틀렸던 줄을 먼저 싣고 그 줄에 틀린 말을 넣는다. */
   function startReview() {
@@ -1027,7 +1056,7 @@ svg{display:block}
     });
     G = { mode: 'catch', ch: 'all', key: scopeKey(), weakOnly: false, plan: { unit: S.unit, n: pl.n, day: 0, review: true }, pages: pages, pi: 0, found: 0, miss: 0, t0: Date.now(), review: [],
       total: pages.reduce(function (a, pg) { return a + pg.rows.filter(function (r) { return r.wrong; }).length; }, 0) };
-    ac(); show('catch'); renderPage();
+    ac(); show('catch'); renderPage(); hit(['play:plan']);
   }
   function planFinish(g) {
     if (!g.plan) return null;

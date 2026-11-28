@@ -1,6 +1,7 @@
--- Handy Note(옛 이름 쌤 노트 채점) · 스피드 OX퀴즈 이번 주 랭킹
+-- Handy Note(옛 이름 쌤 노트 채점) · 스피드 OX퀴즈 이번 주 랭킹 + 방문 세기
 -- 하는 법: Supabase 대시보드 → SQL Editor → 이 파일 전체를 붙여 넣고 Run. 여러 번 돌려도 된다.
--- 돌린 뒤에는 따로 할 일이 없다. 화면이 서버를 찾으면 랭킹 칸이 저절로 나타난다.
+-- 돌린 뒤에는 따로 할 일이 없다. 화면이 서버를 찾으면 랭킹 칸이 저절로 나타나고, 방문도 그때부터 세어진다.
+-- 방문 수는 Table Editor 에서 nc_daily 를 열면 날짜별로 보인다(맨 아래 「방문 세기」 참고).
 --
 -- 담는 것: 범위(board) · 그 주 월요일(week) · 기기 번호(device, 화면이 만든 무작위 값) · 별명 번호 3개 · 점수.
 -- 이름·학번·글자로 친 별명은 받지 않는다. 별명은 아래 낱말 목록에서 번호로만 고른다.
@@ -102,3 +103,64 @@ grant execute on function public.nc_week() to anon, authenticated;
 
 -- 확인: 아래 줄을 돌려 {"week": …, "total": 0, "top": [], "me": null} 꼴이 나오면 된 것이다.
 -- select public.nc_board('c1', gen_random_uuid());
+
+
+-- ── 방문 세기 ──────────────────────────────────────────────────────────────
+-- 누가 왔는지는 적지 않는다. 기기 번호도 주소도 받지 않고, 날짜마다 몇 번인지만 센다.
+--   open = 화면을 연 횟수 · day = 그날 처음 연 기기 수(방문 기기) · new = 처음 온 기기 수
+--   src:ig 인스타 · src:th 쓰레드 · src:main 메인페이지 · src:vs 친구 도전장 · src:direct 주소를 직접 · src:etc 그 밖
+--   play:catch 틀린 설명 고르기 · play:swipe 스피드 OX퀴즈 · play:plan N일컷 을 시작한 횟수
+create table if not exists public.nc_visits (
+  day date   not null,
+  k   text   not null,
+  n   bigint not null default 0,
+  primary key (day, k)
+);
+alter table public.nc_visits enable row level security;
+revoke all on public.nc_visits from public, anon, authenticated;
+
+-- 오늘(한국 시각)
+create or replace function public.nc_today() returns date
+language sql stable set search_path = public as $$
+  select ((now() at time zone 'utc') + interval '9 hours')::date
+$$;
+
+-- 세기: 정해 둔 이름만 받아 오늘 칸에 1 을 더한다.
+create or replace function public.nc_hit(p_keys text[]) returns void
+language plpgsql security definer set search_path = public as $$
+declare
+  v_key text;
+  v_day date := public.nc_today();
+begin
+  if p_keys is null or coalesce(array_length(p_keys, 1), 0) not between 1 and 6 then return; end if;
+  foreach v_key in array p_keys loop
+    if v_key ~ '^(open|day|new|play:(catch|swipe|plan)|src:(ig|th|main|vs|direct|etc))$' then
+      insert into public.nc_visits as t (day, k, n) values (v_day, v_key, 1)
+      on conflict (day, k) do update set n = t.n + 1;
+    end if;
+  end loop;
+end $$;
+
+-- 보기: 날짜마다 한 줄. Table Editor 에서 nc_daily 를 열거나 아래 확인 줄을 돌린다. 밖에서는 읽을 수 없다.
+create or replace view public.nc_daily as
+select v.day                                                          as "날짜",
+       coalesce(sum(v.n) filter (where v.k = 'day'), 0)               as "방문 기기",
+       coalesce(sum(v.n) filter (where v.k = 'new'), 0)               as "처음 온 기기",
+       coalesce(sum(v.n) filter (where v.k = 'open'), 0)              as "연 횟수",
+       coalesce(sum(v.n) filter (where v.k like 'play:%'), 0)         as "게임 시작",
+       coalesce(sum(v.n) filter (where v.k = 'src:ig'), 0)            as "인스타",
+       coalesce(sum(v.n) filter (where v.k = 'src:th'), 0)            as "쓰레드",
+       coalesce(sum(v.n) filter (where v.k = 'src:main'), 0)          as "메인페이지",
+       coalesce(sum(v.n) filter (where v.k = 'src:vs'), 0)            as "친구 도전장",
+       coalesce(sum(v.n) filter (where v.k in ('src:direct', 'src:etc')), 0) as "직접·그 밖"
+from public.nc_visits v
+group by v.day
+order by v.day desc;
+revoke all on public.nc_daily from public, anon, authenticated;
+
+revoke all on function public.nc_hit(text[]) from public;
+grant execute on function public.nc_hit(text[]) to anon, authenticated;
+grant execute on function public.nc_today() to anon, authenticated;
+
+-- 확인: 방문 수 보기
+-- select * from public.nc_daily;
