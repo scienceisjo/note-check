@@ -356,6 +356,7 @@ svg{display:block}
       ch.secs.forEach(function (sec, si) {
         var s = { unit: u.id, ch: ch.id, t: sec.t, ref: sec.ref || '', fig: sec.fig || '', lines: [] };
         sec.lines.forEach(function (ln, li) {
+          if (!ln) return;   /* 뺀 줄의 자리(null). 번호만 차지한다 */
           var text = Array.isArray(ln) ? ln[0] : ln, why = Array.isArray(ln) ? (ln[1] || '') : '';
           var m = text.match(/\{([^}]+)\}/);
           var o = { id: ch.id + '.' + si + '.' + li, sec: s, why: why,
