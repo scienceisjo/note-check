@@ -208,6 +208,15 @@ svg{display:block}
 .duel{margin-top:12px;border-color:var(--pen);border-radius:var(--sketch)}
 .duel p{font-size:20px;line-height:1.4}
 .duel p b{font-weight:400;color:var(--pen)}
+/* 바뀐 내용 알림 */
+.news{zoom:var(--z,1);position:fixed;inset:0;z-index:25;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:22px;background:rgba(18,23,24,.38)}
+.news-card{box-sizing:border-box;width:100%;max-width:400px;max-height:86%;overflow:auto;padding:18px 20px 16px;background:var(--paper);border:2px solid var(--ink);border-radius:var(--sketch);box-shadow:4px 5px 0 rgba(18,23,24,.14);animation:drop .22s ease-out}
+.news-d{font-size:17px;color:var(--gray)}
+.news-card h2{margin-top:2px;font-size:29px;line-height:1.3;color:var(--green)}
+.news-card ul{margin:12px 0 16px;padding:0;list-style:none}
+.news-card li{position:relative;padding:5px 0 5px 20px;font-size:21px;line-height:1.42}
+.news-card li::before{content:'';position:absolute;left:5px;top:18px;width:6px;height:6px;border-radius:50%;background:var(--ink)}
+.news-card .btn{display:block;margin-left:auto}
 .toast{zoom:var(--z,1);position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;box-sizing:border-box;width:max-content;max-width:88%;padding:9px 16px 10px;font-size:19px;line-height:1.35;color:var(--paper);background:var(--ink);border-radius:12px;-webkit-user-select:text;user-select:text;word-break:break-all}
 /* 학자 기록 깨기 · 결과 화면 덧붙임 */
 .mode .rival{color:var(--pen);font-size:18px}
@@ -282,7 +291,7 @@ svg{display:block}
     <button class="again" id="goWeak" hidden></button>
     <button class="again ranklink" id="goRank" hidden></button>
     <a class="dl" id="getNote" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24"><path d="M12 4v10.500M7.500 10.500 12 15l4.500-4.500M5 19.500h14" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b></b><i></i></span></a>
-    <div class="homefoot"><button id="snd"></button><span>글꼴 나눔손글씨 바른히피</span></div>
+    <div class="homefoot"><button id="snd"></button><button id="newsBtn">바뀐 내용</button><span>글꼴 나눔손글씨 바른히피</span></div>
   </section>
 
   <section class="scr" id="catch" hidden>
@@ -336,6 +345,15 @@ svg{display:block}
 </div>
 
 <div class="toast" id="toast" hidden></div>
+
+<div class="news" id="news" hidden>
+  <div class="news-card" role="dialog" aria-labelledby="newsT">
+    <p class="news-d" id="newsD"></p>
+    <h2 id="newsT"><span class="hl-g"></span></h2>
+    <ul id="newsL"></ul>
+    <button class="btn pri" id="newsOk">확인했어요</button>
+  </div>
+</div>
 
 <div class="sheet" id="sheet" hidden>
   <img id="cardImg" alt="채점 결과 카드">
@@ -1127,5 +1145,19 @@ svg{display:block}
   fit();
 
   renderHome();
+
+  /* ── 바뀐 내용 알림 ── NEWS(src/news.js)의 id 를 아직 못 본 기기에 한 번 띄운다. 처음 화면 아래 「바뀐 내용」으로 다시 볼 수 있다. */
+  function showNews() {
+    $('#newsD').textContent = NEWS.date + ' 업데이트'; $('#newsT span').textContent = NEWS.title;
+    $('#newsL').innerHTML = NEWS.lines.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+    $('#news').hidden = false;
+  }
+  $('#newsOk').addEventListener('click', function () { $('#news').hidden = true; });
+  $('#news').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
+  $('#newsBtn').addEventListener('click', showNews);
+  if (S.news !== NEWS.id) {
+    (NEWS.reset || []).forEach(function (id) { delete S.weak[id]; });   /* 바뀐 문제에 옛 「헷갈린 설명」 표시가 남지 않게 */
+    S.news = NEWS.id; save(); renderHome(); showNews();
+  }
 })();
 </script>

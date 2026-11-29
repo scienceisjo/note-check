@@ -14,9 +14,10 @@ sys.stdout.reconfigure(encoding='utf-8')
 HERE = pathlib.Path(__file__).resolve().parent
 app = (HERE / 'src' / 'app.html').read_text(encoding='utf-8')
 units = sorted((HERE / 'src' / 'units').glob('*.js'))
-figs = '\n'.join((HERE / 'src' / f).read_text(encoding='utf-8') for f in ('figs.js', 'figs_note.js', 'figs_anim.js'))   # 뒤 파일이 같은 이름을 덮는다
+figs = '\n'.join((HERE / 'src' / f).read_text(encoding='utf-8') for f in ('figs.js', 'figs_note.js', 'figs_anim.js', 'figs_more.js'))   # 뒤 파일이 같은 이름을 덮는다
 units_js = '\n'.join(u.read_text(encoding='utf-8') for u in units)
-content = 'var UNITS = [];\n' + figs + '\n' + units_js
+news = (HERE / 'src' / 'news.js').read_text(encoding='utf-8')   # 바뀐 내용 알림
+content = 'var UNITS = [];\n' + figs + '\n' + units_js + '\n' + news
 
 # 1) 내용 점검: 중괄호 짝, 정답·오답 개수, 같은 말 겹침
 bad = []
