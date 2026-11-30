@@ -555,7 +555,7 @@ html.wide #result.norev .r-r{display:none}
   if (!S.plan || typeof S.plan !== 'object') S.plan = {};
   var save = function () { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
-  /* ── 주소로 범위 바로 열기 ── ?u=단원 id&c=중단원 id(또는 all, 여러 개는 c1,c3). 움직이는 개념 페이지에서 카드를 보고 넘어올 때 쓴다.
+  /* ── 주소로 범위 바로 열기 ── ?u=단원 id&c=중단원 id(또는 all, 여러 개는 c1,c3). 애니메이션 단권화 총정리본(옛 이름 움직이는 개념, moving-concepts)에서 카드를 보고 넘어올 때 쓴다.
      예: ?u=elec&c=c2 → 전기와 자기 · 전기의 이용. 고른 뒤 주소에서 u · c 는 지운다(?s= 같은 다른 값은 남긴다). */
   var LINKED = null;
   (function () {
