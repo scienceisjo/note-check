@@ -252,6 +252,48 @@ svg{display:block}
 .rk-empty{margin-top:8px;font-size:21px;color:var(--gray)}
 .rk-foot{margin-top:10px;font-size:17px;color:var(--faint)}
 
+/* ── 넓은 화면(가로로 놓은 태블릿 · 노트북) ── fit() 이 html 에 wide 를 붙이면 두 칸으로 편다. 휴대폰 화면은 그대로. */
+.h-l,.h-r,.h-f,.r-l,.r-r{display:contents}
+html.wide .app{max-width:1000px;padding-left:max(28px,env(safe-area-inset-left,0px));padding-right:max(28px,env(safe-area-inset-right,0px))}
+html.wide #home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:52px}
+html.wide .h-l,html.wide .h-r,html.wide .h-f,html.wide .r-l,html.wide .r-r{display:flex;flex-direction:column;min-width:0}
+html.wide .h-l{grid-column:1;grid-row:1}
+html.wide .h-r{grid-column:2;grid-row:1 / span 2;padding-top:40px}
+html.wide .h-r .ask{margin-top:0}
+html.wide .h-f{grid-column:1;grid-row:2;justify-content:flex-end}
+html.wide #catch,html.wide #swipe,html.wide #rank{width:100%;max-width:940px;margin:0 auto}
+html.wide #swipe{max-width:780px}
+html.wide #rank{max-width:640px}
+/* 틀린 설명 고르기: 그림은 왼쪽, 줄은 오른쪽 */
+html.wide .note.hasfig{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:26px;align-items:start}
+html.wide .note.hasfig > h2,html.wide .note.hasfig > .ref{grid-column:1 / -1}
+html.wide .note.hasfig > .fig{grid-column:1;margin-top:18px}
+html.wide .note.hasfig > .rows{grid-column:2}
+html.wide .note .fig svg{max-width:100%;max-height:330px}
+/* 스피드 OX퀴즈: 그림과 문장을 나란히 */
+html.wide .deck{min-height:380px;max-height:470px}
+html.wide .card.hasfig{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:22px}
+html.wide .card.hasfig > .sec,html.wide .card.hasfig > .ref{grid-column:1 / -1}
+html.wide .card.hasfig > .fig{grid-column:1;grid-row:3;align-self:center;margin:0}
+html.wide .card.hasfig > .tx{grid-column:2;grid-row:3;align-self:center;margin:0;font-size:28px}
+html.wide .card.hasfig > .fb{grid-column:1 / -1;grid-row:4}
+html.wide .card .fig svg{max-width:100%;max-height:250px}
+/* 결과: 점수는 왼쪽, 복습할 부분은 오른쪽(복습할 것이 없으면 한 칸) */
+html.wide #result{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1fr auto;column-gap:52px}
+html.wide .r-l{grid-column:1;grid-row:1}
+html.wide .r-r{grid-column:2;grid-row:1;padding-top:36px}
+html.wide .r-r .rev-h{margin-top:0}
+html.wide #result .acts{grid-column:1 / -1;grid-row:2}
+html.wide #result.norev{grid-template-columns:minmax(0,1fr);width:100%;max-width:560px;margin:0 auto}
+html.wide #result.norev .r-r{display:none}
+/* 키보드 안내 · 줄 번호(마우스를 쓰는 기기에서만) */
+.keys{display:none;margin-top:10px;text-align:center;font-size:16px;color:var(--faint)}
+@media (hover:hover) and (pointer:fine){
+  .keys{display:block}
+  .row:not(:disabled) .mk[data-k] svg{display:none}
+  .row:not(:disabled) .mk[data-k]::after{content:attr(data-k);display:grid;place-items:center;width:19px;height:19px;font-size:15px;line-height:1;color:var(--gray);border:1.3px solid var(--faint);border-radius:5px 3px 6px 3px}
+}
+
 /* 결과 카드 */
 .sheet{zoom:var(--z,1);position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;box-sizing:border-box;
   padding:calc(16px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));
@@ -276,12 +318,15 @@ svg{display:block}
 <div class="app" id="app">
 
   <section class="scr" id="home">
+    <div class="h-l">
     <div class="top"><span>중2 과학</span><span>@science_is_jo</span></div>
     <h1 class="title">Handy Note<small>손 안에서 복습하기</small></h1>
     <div class="duel" id="duel" hidden></div>
     <p class="lead">개념 정리 노트에 틀린 설명을 섞어 놨어요.<br>찾아서 빨간 펜으로 고쳐 보세요.</p>
     <div class="units" id="units"></div>
     <div class="plan" id="plan"></div>
+    </div>
+    <div class="h-r">
     <p class="ask">어디를 볼까요?</p>
     <div class="picks" id="picks"></div>
     <div class="modes">
@@ -290,8 +335,11 @@ svg{display:block}
     </div>
     <button class="again" id="goWeak" hidden></button>
     <button class="again ranklink" id="goRank" hidden></button>
+    </div>
+    <div class="h-f">
     <a class="dl" id="getNote" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24"><path d="M12 4v10.500M7.500 10.500 12 15l4.500-4.500M5 19.500h14" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b></b><i></i></span></a>
     <div class="homefoot"><button id="snd"></button><button id="newsBtn">바뀐 내용</button><span>글꼴 나눔손글씨 바른히피</span></div>
+    </div>
   </section>
 
   <section class="scr" id="catch" hidden>
@@ -303,6 +351,7 @@ svg{display:block}
       <button class="btn quiet" id="cSkip">모르겠어요</button>
       <button class="btn pri" id="cNext" hidden></button>
     </div>
+    <p class="keys">키보드: 숫자 키로 줄 고르기 · Enter 다음 장 · Esc 나가기</p>
   </section>
 
   <section class="scr" id="swipe" hidden>
@@ -316,9 +365,11 @@ svg{display:block}
     </div>
     <div class="ox" id="oxGo" hidden><button class="oxb go" id="sGo">넘기기</button></div>
     <p class="hint" id="sHint">카드를 오른쪽(O)·왼쪽(X)으로 밀어도 돼요.</p>
+    <p class="keys">키보드: ← 틀려요 · → 맞아요 · Enter 넘기기 · Esc 나가기</p>
   </section>
 
   <section class="scr" id="result" hidden>
+    <div class="r-l">
     <div class="top"><span id="rWhere"></span><span>@science_is_jo</span></div>
     <p class="res-h"><span class="hl-g" id="rMode"></span></p>
     <div class="big"><span id="rBig"></span><svg viewBox="0 0 220 120" preserveAspectRatio="none"><path d="M36 22C80 2 168 4 198 34c22 24 4 62-48 74-48 11-112 4-136-22C-6 62 14 26 62 14c36-9 84-6 112 6"/></svg></div>
@@ -327,8 +378,11 @@ svg{display:block}
     <p class="say" id="rSay"></p>
     <div class="xt" id="rExtra" hidden></div>
     <div class="rk" id="rRank" hidden></div>
+    </div>
+    <div class="r-r">
     <p class="rev-h" id="rRevH" hidden><span class="hl-g">자네가 복습해야 할 부분</span></p>
     <div class="rev" id="rRev"></div>
+    </div>
     <div class="acts">
       <button class="btn pri" id="rAgain">한 번 더</button>
       <button class="btn" id="rCard">결과 카드</button>
@@ -564,8 +618,9 @@ svg{display:block}
     note.innerHTML = '<h2><span class="hl-g">' + esc(p.sec.t) + '</span></h2>' +
       (p.sec.ref ? '<p class="ref">' + esc(p.sec.ref) + '</p>' : '') + figHTML(p.sec) +
       '<div class="rows">' + p.rows.map(function (r, i) {
-        return '<button class="row" data-i="' + i + '"><span class="mk">' + ICON.dot + '</span><span class="tx">' + lineHTML(r.line, r.wrong) + '</span></button>';
+        return '<button class="row" data-i="' + i + '"><span class="mk" data-k="' + (i + 1) + '">' + ICON.dot + '</span><span class="tx">' + lineHTML(r.line, r.wrong) + '</span></button>';
       }).join('') + '</div>';
+    note.classList.toggle('hasfig', !!figHTML(p.sec));   /* 넓은 화면에서 그림을 왼쪽에 둔다 */
     note.classList.remove('in'); void note.offsetWidth; note.classList.add('in'); figAuto(note);
     sfx.flip(); updateCatch(); window.scrollTo(0, 0);
   }
@@ -782,7 +837,7 @@ svg{display:block}
     $('#rStat').innerHTML = esc(R.stat) + (R.isBest ? ' <span class="newbest">· 내 최고 기록</span>' : '');
     $('#rSay').textContent = R.say; $('#rRank').hidden = true; paintExtras(R);
     var seen = {}, list = R.review.filter(function (v) { if (seen[v.line.id]) return false; seen[v.line.id] = 1; return true; });
-    $('#rRevH').hidden = !list.length;
+    $('#rRevH').hidden = !list.length; $('#result').classList.toggle('norev', !list.length);
     $('#rRev').innerHTML = list.map(function (v) {
       return '<p>' + (v.wrong ? lineHTML(v.line, v.wrong, true) : lineHTML(v.line, 0, false, true)) + whyHTML(v.line) + '</p>';
     }).join('');
@@ -1128,14 +1183,41 @@ svg{display:block}
     else if (e.target.closest('#goReview')) startReview();
   });
 
+  /* ── 키보드(노트북) ──
+     스피드 OX퀴즈: ← 또는 X = 틀려요, → 또는 O = 맞아요, Enter · 스페이스 = 넘기기. 틀린 설명 고르기: 숫자 = 그 줄 누르기, Enter · 스페이스 = 다음 장.
+     Esc = 알림 · 결과 카드 닫기, 놀이 중이면 처음 화면으로. 한글 입력 상태의 X(ㅌ) · O(ㅐ)도 받는다. */
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    var k = e.key, stop = function () { e.preventDefault(); };
+    if (!$('#news').hidden) { if (k === 'Enter' || k === 'Escape' || k === ' ') { stop(); $('#news').hidden = true; } return; }
+    if (!$('#sheet').hidden) { if (k === 'Escape') { stop(); $('#sheet').hidden = true; } return; }
+    if (G && G.mode === 'swipe') {
+      if (k === 'ArrowLeft' || /^[xXㅌ]$/.test(k)) { stop(); answer(false); }
+      else if (k === 'ArrowRight' || /^[oOㅐ]$/.test(k)) { stop(); answer(true); }
+      else if (k === 'Enter' || k === ' ') { stop(); cont(); }
+      else if (k === 'Escape') { stop(); goHome(); }
+      return;
+    }
+    if (G && G.mode === 'catch') {
+      if (/^[1-9]$/.test(k)) { var b = $('#note .row[data-i="' + (+k - 1) + '"]'); if (b && !b.disabled) { stop(); b.click(); } }
+      else if (k === 'Enter' || k === ' ') { var nx = $('#cNext'); if (!nx.hidden) { stop(); nx.click(); } }
+      else if (k === 'Escape') { stop(); goHome(); }
+    }
+  });
+
   /* ── 화면 크기 맞추기 ──
-     화면은 휴대폰 크기(폭 460)로 짰다. 태블릿·큰 화면에서는 폭과 높이 가운데 빠듯한 쪽에 맞춰 통째로 키운다.
+     화면은 휴대폰 크기(폭 460)로 짰다. 세로로 긴 태블릿은 폭과 높이 가운데 빠듯한 쪽에 맞춰 통째로 키우고,
+     가로로 넓은 화면(폭 860 이상이고 가로가 세로의 1.15배 이상)은 html.wide 로 두 칸 배치를 켠다.
      높이 기준 640 은 스피드 OX퀴즈 한 화면(시간 줄·카드·단추)이 스크롤 없이 들어가는 높이다. */
-  var ZOOM = 1;
+  var ZOOM = 1, WIDE = false;
   function fit() {
-    var z = Math.max(1, Math.min(window.innerWidth / 470, window.innerHeight / 640, 2.2));
-    if (Math.abs(z - ZOOM) < 0.004 && fit.done) return;
-    ZOOM = z; fit.done = true;
+    var w = window.innerWidth, h = window.innerHeight;
+    /* 가로로 넓은 화면(태블릿 가로 · 노트북)은 두 칸으로 펴고 폭 1040 · 높이 700 기준으로 키운다 */
+    var wide = w >= 860 && w >= h * 1.15;
+    var z = wide ? Math.max(1, Math.min(w / 1040, h / 700, 1.8)) : Math.max(1, Math.min(w / 470, h / 640, 2.2));
+    if (Math.abs(z - ZOOM) < 0.004 && wide === WIDE && fit.done) return;
+    ZOOM = z; WIDE = wide; fit.done = true;
+    document.documentElement.classList.toggle('wide', wide);
     document.documentElement.style.setProperty('--z', ZOOM.toFixed(3));
   }
   /* 돌리거나 창 크기가 바뀌면 다시 맞춘다(기기마다 알려 주는 방식이 달라서 여러 신호를 다 듣는다) */
