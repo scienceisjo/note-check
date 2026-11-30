@@ -253,6 +253,35 @@ svg{display:block}
 .rk-empty{margin-top:8px;font-size:21px;color:var(--gray)}
 .rk-foot{margin-top:10px;font-size:17px;color:var(--faint)}
 
+/* 범위 고르기 안내 */
+.ask{display:flex;align-items:baseline;gap:8px}
+.ask small{font-size:16px;color:var(--faint)}
+.ask-n{margin-left:auto;font-size:17px;color:var(--blue)}
+/* 내 학습 기록 */
+.loglink{color:var(--green);border-bottom-color:var(--green);margin-top:10px}
+.saved{margin-top:8px;font-size:17px;color:var(--faint)}
+.lg-sub{margin-top:4px;font-size:19px;color:var(--gray)}
+.lg-help{margin-top:2px;font-size:17px;color:var(--faint)}
+.lg-u{margin-top:12px;padding:10px 12px 4px;background:var(--card);border:1.6px solid var(--ink);border-radius:var(--sketch2);box-shadow:2px 3px 0 rgba(18,23,24,.08)}
+.lg-uh{display:flex;align-items:center;gap:10px}
+.lg-uh b{font-weight:400;font-size:24px}
+.lg-uh span{color:var(--pen);font-size:19px}
+.lg-uh .btn{margin-left:auto;font-size:19px;padding:5px 14px 7px}
+.lg-u .rev p:last-child{border-bottom:0}
+.lg-empty{margin-top:8px;font-size:19px;color:var(--faint)}
+.lg-r{border-bottom:1px dashed var(--grid)}
+.lg-r summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:9px 2px;cursor:pointer;list-style:none;font-size:20px}
+.lg-r summary::-webkit-details-marker{display:none}
+.lg-r summary::before{content:'+';width:14px;color:var(--faint)}
+.lg-r[open] summary::before{content:'-'}
+.lg-t{font-size:17px;color:var(--gray)}
+.lg-w{flex:1;min-width:0}
+.lg-s{color:var(--blue);white-space:nowrap}
+.lg-r .rev{margin:0 0 8px 24px}
+.lg-r .lg-empty{margin:0 0 10px 24px;font-size:17px}
+.lg-note{margin-top:22px;font-size:16px;line-height:1.5;color:var(--faint)}
+html.wide #log{width:100%;max-width:820px;margin:0 auto}
+
 /* ── 넓은 화면(가로로 놓은 태블릿 · 노트북) ── fit() 이 html 에 wide 를 붙이면 두 칸으로 편다. 휴대폰 화면은 그대로. */
 .h-l,.h-r,.h-f,.r-l,.r-r{display:contents}
 html.wide .app{max-width:1000px;padding-left:max(28px,env(safe-area-inset-left,0px));padding-right:max(28px,env(safe-area-inset-right,0px))}
@@ -328,7 +357,7 @@ html.wide #result.norev .r-r{display:none}
     <div class="plan" id="plan"></div>
     </div>
     <div class="h-r">
-    <p class="ask">어디를 볼까요?</p>
+    <p class="ask">어디를 볼까요? <small>여러 개 골라도 돼요</small><span class="ask-n" id="askN"></span></p>
     <div class="picks" id="picks"></div>
     <div class="modes">
       <button class="mode" id="goCatch"><b>틀린 설명 고르기 <i id="bestCatch"></i></b><span>노트 한 토막에서 틀린 설명을 골라 눌러요.</span></button>
@@ -336,6 +365,7 @@ html.wide #result.norev .r-r{display:none}
     </div>
     <button class="again" id="goWeak" hidden></button>
     <button class="again ranklink" id="goRank" hidden></button>
+    <button class="again loglink" id="goLog">내 학습 기록</button>
     </div>
     <div class="h-f">
     <a class="dl" id="getNote" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24"><path d="M12 4v10.500M7.500 10.500 12 15l4.500-4.500M5 19.500h14" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b></b><i></i></span></a>
@@ -383,12 +413,26 @@ html.wide #result.norev .r-r{display:none}
     <div class="r-r">
     <p class="rev-h" id="rRevH" hidden><span class="hl-g">자네가 복습해야 할 부분</span></p>
     <div class="rev" id="rRev"></div>
+    <p class="saved" id="rSaved" hidden>틀린 설명은 처음 화면 「내 학습 기록」에서 다시 보고 다시 풀 수 있어요.</p>
     </div>
     <div class="acts">
       <button class="btn pri" id="rAgain">한 번 더</button>
       <button class="btn" id="rCard">결과 카드</button>
       <button class="btn" data-home>처음으로</button>
     </div>
+  </section>
+
+  <section class="scr" id="log" hidden>
+    <div class="bar"><button class="back" data-home>← 처음으로</button><span class="mid"></span><span class="num"></span></div>
+    <p class="res-h"><span class="hl-g">내 학습 기록</span></p>
+    <p class="lg-sub" id="lgSub"></p>
+    <p class="rev-h"><span class="hl-g">다시 볼 설명</span></p>
+    <p class="lg-help">틀렸거나 「모르겠어요」로 넘긴 설명이에요. 다시 풀어서 맞히면 여기서 빠져요.</p>
+    <div id="lgWeak"></div>
+    <p class="rev-h"><span class="hl-g">지난 기록</span></p>
+    <div id="lgHist"></div>
+    <p class="lg-note">기록은 이 기기의 이 브라우저에만 저장돼요. 다른 기기와 이어지지 않고, 브라우저 기록(사이트 데이터)을 지우면 함께 지워져요.</p>
+    <button class="again" id="lgClear" hidden>기록 지우기</button>
   </section>
 
   <section class="scr" id="rank" hidden>
@@ -453,13 +497,22 @@ html.wide #result.norev .r-r{display:none}
       });
     });
   });
-  /* 지금 고른 단원(S.unit)과 그 안의 범위(S.ch: 중단원 하나 또는 'all') */
+  /* 지금 고른 단원(S.unit)과 그 안의 범위(S.ch). S.ch = 'all'(처음부터 끝까지) · 중단원 하나('c1') · 여러 개('c1+c3', 단원 안 차례대로) */
   var unit = function () { return UNITS.filter(function (u) { return u.id === S.unit; })[0] || UNITS[0]; };
   var chaps = function () { return unit().chapters.map(function (c) { return { id: c.id, name: c.name }; }).concat([{ id: 'all', name: '처음부터 끝까지' }]); };
-  var inCh = function (chId) { return function (x) { var s = x.sec || x; return chId === 'all' ? s.unit === S.unit : s.ch === chId; }; };
-  var chName = function (id) { return id === 'all' ? '전체' : CHNAME[id]; };
+  var chList = function (ch) { return ch === 'all' ? unit().chapters.map(function (c) { return c.id; }) : String(ch || '').split('+'); };
+  /* 고른 중단원들을 단원 안 차례로 묶는다. 다 고르면 'all', 하나도 없으면 null */
+  var normCh = function (ids, u) {
+    var ok = (u || unit()).chapters.map(function (c) { return c.id; }).filter(function (id) { return ids.indexOf(id) >= 0; });
+    return !ok.length ? null : ok.length === (u || unit()).chapters.length ? 'all' : ok.join('+');
+  };
+  var inCh = function (chId) { var set = chId === 'all' ? null : String(chId).split('+'); return function (x) { var s = x.sec || x; return set ? set.indexOf(s.ch) >= 0 : s.unit === S.unit; }; };
+  var chName = function (id) { return id === 'all' ? '전체' : String(id).split('+').map(function (c) { return CHNAME[c] || ''; }).join(' · '); };
   /* 최고 기록 열쇠: 단원 전체는 단원마다 따로(첫 단원은 처음 공개한 판의 열쇠 그대로 둔다). */
   var scopeKey = function () { return S.ch !== 'all' ? S.ch : S.unit === UNITS[0].id ? 'all' : 'all@' + S.unit; };
+  /* 랭킹 서버는 중단원 하나 또는 단원 전체만 받는다(여러 개 고른 범위는 최고 기록만 이 기기에 남긴다) */
+  var ranked = function (k) { return String(k).indexOf('+') < 0; };
+  var LINE_BY_ID = {}; LINES.forEach(function (l) { LINE_BY_ID[l.id] = l; });
 
   /* 줄 그리기: wrong=0 맞는 줄 / wrong>0 틀린 말로 바꾼 줄 / fixed 빨간 펜으로 고친 줄 / hl 정답에 형광펜 */
   function lineHTML(o, wrong, fixed, hl) {
@@ -486,13 +539,14 @@ html.wide #result.norev .r-r{display:none}
   try { FRESH = localStorage.getItem(KEY) === null; } catch (e) {}
   try { var saved = JSON.parse(localStorage.getItem(KEY) || '{}'); for (var k in saved) S[k] = saved[k]; } catch (e) {}
   if (!UNITS.some(function (u) { return u.id === S.unit; })) S.unit = UNITS[0].id;
-  if (!chaps().some(function (c) { return c.id === S.ch; })) S.ch = unit().chapters[0].id;
+  S.ch = S.ch === 'all' ? 'all' : (normCh(String(S.ch || '').split('+')) || unit().chapters[0].id);
+  if (!Array.isArray(S.log)) S.log = [];   /* 학습 기록(이 기기에만) */
   if (!S.best || typeof S.best !== 'object') S.best = {};
   if (!S.weak || typeof S.weak !== 'object') S.weak = {};
   if (!S.plan || typeof S.plan !== 'object') S.plan = {};
   var save = function () { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
-  /* ── 주소로 범위 바로 열기 ── ?u=단원 id&c=중단원 id(또는 all). 움직이는 개념 페이지에서 카드를 보고 넘어올 때 쓴다.
+  /* ── 주소로 범위 바로 열기 ── ?u=단원 id&c=중단원 id(또는 all, 여러 개는 c1,c3). 움직이는 개념 페이지에서 카드를 보고 넘어올 때 쓴다.
      예: ?u=elec&c=c2 → 전기와 자기 · 전기의 이용. 고른 뒤 주소에서 u · c 는 지운다(?s= 같은 다른 값은 남긴다). */
   var LINKED = null;
   (function () {
@@ -500,7 +554,7 @@ html.wide #result.norev .r-r{display:none}
     var u = q.get('u'), c = q.get('c'); if (!u) return;
     var U = UNITS.filter(function (x) { return x.id === u; })[0]; if (!U) return;
     S.unit = U.id;
-    S.ch = c === 'all' || U.chapters.some(function (x) { return x.id === c; }) ? c : U.chapters[0].id;
+    S.ch = c === 'all' ? 'all' : (normCh(String(c || '').split(/[+,\s]+/), U) || U.chapters[0].id);   /* c=c1,c3 · c=c1+c3 처럼 여러 개도 된다(주소의 + 는 빈칸으로 읽힌다) */
     LINKED = { unit: U.id, ch: S.ch }; save();
     q.delete('u'); q.delete('c');
     var rest = q.toString();
@@ -546,7 +600,7 @@ html.wide #result.norev .r-r{display:none}
   /* ── 화면 바꾸기 ── */
   var G = null;
   function show(id) {
-    ['home', 'catch', 'swipe', 'result', 'rank'].forEach(function (x) { $('#' + x).hidden = x !== id; });
+    ['home', 'catch', 'swipe', 'result', 'rank', 'log'].forEach(function (x) { $('#' + x).hidden = x !== id; });
     window.scrollTo(0, 0);
   }
   function goHome() {
@@ -560,10 +614,14 @@ html.wide #result.norev .r-r{display:none}
     $('#units').innerHTML = UNITS.map(function (u) {
       return '<button class="unit" data-unit="' + u.id + '" aria-pressed="' + (u.id === S.unit) + '">' + esc(u.name) + '</button>';
     }).join('');
+    var cur = S.ch === 'all' ? [] : chList(S.ch);
     $('#picks').innerHTML = chaps().map(function (c) {
-      var n = LINES.filter(inCh(c.id)).length;
-      return '<button class="pick" data-ch="' + c.id + '" aria-pressed="' + (c.id === S.ch) + '"><span class="box">' + ICON.check + '</span><span class="pk-t">' + esc(c.name) + '</span><span class="pk-n">' + n + '문제</span></button>';
+      var n = LINES.filter(inCh(c.id)).length, on = c.id === 'all' ? S.ch === 'all' : cur.indexOf(c.id) >= 0;
+      return '<button class="pick" data-ch="' + c.id + '" aria-pressed="' + on + '"><span class="box">' + ICON.check + '</span><span class="pk-t">' + esc(c.name) + '</span><span class="pk-n">' + n + '문제</span></button>';
     }).join('');
+    $('#askN').textContent = cur.length > 1 ? '고른 범위 ' + LINES.filter(inCh(S.ch)).length + '문제' : '';
+    var nw = Object.keys(S.weak).filter(function (id) { return LINE_BY_ID[id]; }).length;
+    $('#goLog').textContent = '내 학습 기록' + (nw ? ' · 다시 볼 설명 ' + nw + '개' : '');
     var bc = S.best[scopeKey() + '.catch'], bs = S.best[scopeKey() + '.swipe'];
     $('#bestCatch').textContent = bc ? '최고 ' + bc.found + '/' + bc.total : '';
     $('#bestSwipe').textContent = bs ? '최고 ' + bs.score + '문제' : '';
@@ -578,7 +636,7 @@ html.wide #result.norev .r-r{display:none}
     }
     renderPlan(); renderRival(); renderDuel();
     var gl = $('#goRank'), bd = scopeKey(); gl.hidden = true;
-    getBoard(bd).then(function (d) {
+    if (ranked(bd)) getBoard(bd).then(function (d) {
       if (scopeKey() !== bd) return;
       gl.textContent = '이번 주 OX퀴즈 랭킹' + (d.top.length ? ' · 1위 ' + d.top[0].score + '문제' : ' · 아직 비어 있어요'); gl.hidden = false;
     }).catch(function () {});
@@ -587,9 +645,18 @@ html.wide #result.norev .r-r{display:none}
     var b = e.target.closest('.unit'); if (!b || b.dataset.unit === S.unit) return;
     S.unit = b.dataset.unit; S.ch = unit().chapters[0].id; save(); renderHome(); tone(700, 0.05, 'triangle', 0.06);
   });
+  /* 범위 고르기: 「처음부터 끝까지」를 고른 채 파트를 누르면 그 파트만, 그 뒤로는 누를 때마다 더하거나 뺀다(하나는 남긴다) */
   $('#picks').addEventListener('click', function (e) {
     var b = e.target.closest('.pick'); if (!b) return;
-    S.ch = b.dataset.ch; save(); renderHome(); tone(700, 0.05, 'triangle', 0.06);
+    var id = b.dataset.ch;
+    if (id === 'all') S.ch = 'all';
+    else if (S.ch === 'all') S.ch = id;
+    else {
+      var cur = chList(S.ch), i = cur.indexOf(id);
+      if (i >= 0) { if (cur.length === 1) { toast('파트를 하나는 골라 두어야 해요.'); return; } cur.splice(i, 1); } else cur.push(id);
+      S.ch = normCh(cur) || S.ch;
+    }
+    save(); renderHome(); tone(700, 0.05, 'triangle', 0.06);
   });
   $('#snd').addEventListener('click', function () { S.sound = !S.sound; save(); renderHome(); if (S.sound) sfx.good(0); });
   $('#getNote').addEventListener('click', function () { hit(['dl:' + S.unit]); });
@@ -797,11 +864,11 @@ html.wide #result.norev .r-r{display:none}
       mode: '스피드 OX퀴즈', big: String(G.score), bigL: '맞힌 문제', isBest: isBest,
       stat: '최고 ' + G.maxCombo + '연속 · 정답률 ' + Math.round(acc * 100) + '%',
       say: !G.n ? '한 장도 안 넘겼구만.' : acc === 1 ? '하나도 안 틀렸군, 자네.' : acc >= 0.9 ? '거의 안 틀렸구만.' : acc >= 0.7 ? '헷갈린 것만 다시 보게.' : '천천히 읽고 넘기게.',
-      review: G.review, again: startSwipe, score: G.score, board: G.key, duel: G.duel,
+      review: G.review, again: startSwipe, score: G.score, board: ranked(G.key) ? G.key : null, duel: G.duel,
       rival: { unit: u0, beat: rivalsOf(u0).filter(function (r) { return G.score > r[1] && prevBest <= r[1]; }) }
     });
     var R = LAST;
-    submitScore(bd, sc, cb).then(function (d) {
+    if (ranked(bd)) submitScore(bd, sc, cb).then(function (d) {
       if (LAST !== R) return;
       if (d.me) R.rank = d.me.rank;
       paintRank($('#rRank'), bd, d, '<p class="rev-h"><span class="hl-g">이번 주 랭킹</span></p>'); $('#rRank').hidden = false;
@@ -854,6 +921,7 @@ html.wide #result.norev .r-r{display:none}
     $('#rSay').textContent = R.say; $('#rRank').hidden = true; paintExtras(R);
     var seen = {}, list = R.review.filter(function (v) { if (seen[v.line.id]) return false; seen[v.line.id] = 1; return true; });
     $('#rRevH').hidden = !list.length; $('#result').classList.toggle('norev', !list.length);
+    logResult(R, list); $('#rSaved').hidden = !list.length;
     $('#rRev').innerHTML = list.map(function (v) {
       return '<p>' + (v.wrong ? lineHTML(v.line, v.wrong, true) : lineHTML(v.line, 0, false, true)) + whyHTML(v.line) + '</p>';
     }).join('');
@@ -861,6 +929,53 @@ html.wide #result.norev .r-r{display:none}
     G = null; show('result'); sfx.done();
   }
   $('#rAgain').addEventListener('click', function () { if (LAST) LAST.again(); });
+
+  /* ── 학습 기록(이 기기에만) ── 판이 끝날 때마다 날짜 · 범위 · 놀이 · 점수 · 틀린 설명을 S.log 에 남긴다(최근 100판).
+     서버로는 보내지 않는다. 「다시 볼 설명」은 S.weak(틀리면 들어가고 다시 맞히면 빠진다)를 단원별로 보여 준다. */
+  var LOG_MAX = 100;
+  function logResult(R, list) {
+    if (!Array.isArray(S.log)) S.log = [];
+    S.log.push({ t: Date.now(), u: S.unit, ch: G ? G.ch : S.ch, m: R.mode, big: R.big, w: list.map(function (v) { return [v.line.id, v.wrong || 0]; }) });
+    if (S.log.length > LOG_MAX) S.log = S.log.slice(-LOG_MAX);
+    save();
+  }
+  var when = function (t) { var d = new Date(t); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); };
+  function lastWrong(id) {   /* 그 줄을 마지막으로 틀렸을 때 본 틀린 말(모르면 0) */
+    for (var i = S.log.length - 1; i >= 0; i--) {
+      var w = (S.log[i].w || []).filter(function (x) { return x[0] === id; })[0];
+      if (w) return w[1];
+    }
+    return 0;
+  }
+  var itemHTML = function (l, wrong) { return '<p>' + (wrong && l.alts[wrong] ? lineHTML(l, wrong, true) : lineHTML(l, 0, false, true)) + whyHTML(l) + '</p>'; };
+  function renderLog() {
+    var weak = Object.keys(S.weak).map(function (id) { return LINE_BY_ID[id]; }).filter(Boolean);
+    var log = S.log.slice().reverse();
+    $('#lgSub').textContent = log.length ? '이 기기에 ' + log.length + '판의 기록이 있어요.' : '아직 기록이 없어요. 한 판을 마치면 여기에 남아요.';
+    var h = '';
+    UNITS.forEach(function (u) {
+      var mine = weak.filter(function (l) { return l.sec.unit === u.id; });
+      if (!mine.length) return;
+      h += '<div class="lg-u"><div class="lg-uh"><b>' + esc(u.name) + '</b><span>' + mine.length + '개</span><button class="btn pri" data-relearn="' + u.id + '">다시 풀기</button></div>' +
+        '<div class="rev">' + mine.map(function (l) { return itemHTML(l, lastWrong(l.id)); }).join('') + '</div></div>';
+    });
+    $('#lgWeak').innerHTML = h || '<p class="lg-empty">지금은 다시 볼 설명이 없어요.</p>';
+    $('#lgHist').innerHTML = !log.length ? '<p class="lg-empty">아직 기록이 없어요.</p>' : log.map(function (r) {
+      var U = UNITS.filter(function (u) { return u.id === r.u; })[0];
+      var items = (r.w || []).map(function (x) { var l = LINE_BY_ID[x[0]]; return l ? itemHTML(l, x[1]) : ''; }).join('');
+      return '<details class="lg-r"><summary><span class="lg-t">' + when(r.t) + '</span><span class="lg-w">' + esc((U ? U.name + ' · ' + chName(r.ch) + ' · ' : '') + r.m) + '</span><span class="lg-s">' + esc(r.big) + '</span></summary>' +
+        (items ? '<div class="rev">' + items + '</div>' : '<p class="lg-empty">틀린 설명 없이 끝냈어요.</p>') + '</details>';
+    }).join('');
+    var c = $('#lgClear'); c.textContent = '기록 지우기'; c.dataset.arm = ''; c.hidden = !log.length && !weak.length;
+  }
+  $('#goLog').addEventListener('click', function () { renderLog(); show('log'); });
+  $('#log').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-relearn]');
+    if (b) { S.unit = b.dataset.relearn; S.ch = 'all'; save(); startCatch(true); return; }
+    var c = e.target.closest('#lgClear'); if (!c) return;
+    if (!c.dataset.arm) { c.dataset.arm = '1'; c.textContent = '한 번 더 누르면 기록과 다시 볼 설명이 모두 지워져요'; return; }
+    S.log = []; S.weak = {}; save(); renderLog(); toast('이 기기의 학습 기록을 지웠어요.');
+  });
 
   /* ── 결과 카드(1080×1350) ── */
   function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
@@ -1030,9 +1145,13 @@ html.wide #result.norev .r-r{display:none}
       ['보먼', 20, '콩팥의 보먼주머니에 이름을 남겼다.'], ['파블로프', 24, '소화 연구로 노벨상을 받았다.'], ['크레브스', 28, '세포호흡의 핵심 과정을 밝혔다.']]
   };
   var rivalsOf = function (u) { return RIVALS[u.id] || []; };
-  function unitBest(u) {     // 그 단원 어느 범위에서든 낸 스피드 OX퀴즈 최고 점수
-    return u.chapters.map(function (c) { return c.id; }).concat([u.id === UNITS[0].id ? 'all' : 'all@' + u.id])
-      .reduce(function (m, k) { return Math.max(m, (S.best[k + '.swipe'] || {}).score || 0); }, 0);
+  function unitBest(u) {     // 그 단원 어느 범위(여러 파트를 고른 범위도)에서든 낸 스피드 OX퀴즈 최고 점수
+    var ids = u.chapters.map(function (c) { return c.id; }), whole = u.id === UNITS[0].id ? 'all' : 'all@' + u.id;
+    return Object.keys(S.best).reduce(function (m, k) {
+      var p = k.match(/^(.+)\.swipe$/); if (!p) return m;
+      var mine = p[1] === whole || p[1].split('+').every(function (c) { return ids.indexOf(c) >= 0; });
+      return mine ? Math.max(m, (S.best[k] || {}).score || 0) : m;
+    }, 0);
   }
   var nextRival = function (u) { var b = unitBest(u); return rivalsOf(u).filter(function (r) { return b <= r[1]; })[0] || null; };
   function renderRival() {
@@ -1207,6 +1326,7 @@ html.wide #result.norev .r-r{display:none}
     var k = e.key, stop = function () { e.preventDefault(); };
     if (!$('#news').hidden) { if (k === 'Enter' || k === 'Escape' || k === ' ') { stop(); $('#news').hidden = true; } return; }
     if (!$('#sheet').hidden) { if (k === 'Escape') { stop(); $('#sheet').hidden = true; } return; }
+    if (!$('#log').hidden) { if (k === 'Escape') { stop(); goHome(); } return; }
     if (G && G.mode === 'swipe') {
       if (k === 'ArrowLeft' || /^[xXㅌ]$/.test(k)) { stop(); answer(false); }
       else if (k === 'ArrowRight' || /^[oOㅐ]$/.test(k)) { stop(); answer(true); }
@@ -1255,7 +1375,7 @@ html.wide #result.norev .r-r{display:none}
   $('#news').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
   $('#newsBtn').addEventListener('click', showNews);
   if (S.news !== NEWS.id) {
-    (NEWS.reset || []).forEach(function (id) { delete S.weak[id]; });   /* 바뀐 문제에 옛 「헷갈린 설명」 표시가 남지 않게 */
+    if (!S.news || S.news < (NEWS.resetId || NEWS.id)) (NEWS.reset || []).forEach(function (id) { delete S.weak[id]; });   /* 바뀐 문제에 옛 「헷갈린 설명」 표시가 남지 않게(그 판을 아직 못 받은 기기만) */
     S.news = NEWS.id; save(); renderHome(); showNews();
   }
 })();
