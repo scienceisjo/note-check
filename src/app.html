@@ -253,6 +253,11 @@ svg{display:block}
 .rk-empty{margin-top:8px;font-size:21px;color:var(--gray)}
 .rk-foot{margin-top:10px;font-size:17px;color:var(--faint)}
 
+/* 학년 고르기 */
+.grades{display:flex;gap:6px;margin-top:14px}
+.grade{padding:0 10px 2px;font-size:21px;color:var(--gray);border-bottom:2px solid transparent}
+.grade[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--green)}
+.grades + .units{margin-top:8px}
 /* 범위 고르기 안내 */
 .ask{display:flex;align-items:baseline;gap:8px}
 .ask small{font-size:16px;color:var(--faint)}
@@ -349,10 +354,11 @@ html.wide #result.norev .r-r{display:none}
 
   <section class="scr" id="home">
     <div class="h-l">
-    <div class="top"><a class="hub" href="https://scienceisjo.github.io/sci119/">과학 119 · 중2 과학</a><span>@science_is_jo</span></div>
+    <div class="top"><a class="hub" id="hub" href="https://scienceisjo.github.io/sci119/">과학 119 · 중2 과학</a><span>@science_is_jo</span></div>
     <h1 class="title">Handy Note<small>손 안에서 복습하기</small></h1>
     <div class="duel" id="duel" hidden></div>
     <p class="lead">개념 정리 노트에 틀린 설명을 섞어 놨어요.<br>찾아서 빨간 펜으로 고쳐 보세요.</p>
+    <div class="grades" id="grades" hidden></div>
     <div class="units" id="units"></div>
     <div class="plan" id="plan"></div>
     </div>
@@ -499,6 +505,9 @@ html.wide #result.norev .r-r{display:none}
   });
   /* 지금 고른 단원(S.unit)과 그 안의 범위(S.ch). S.ch = 'all'(처음부터 끝까지) · 중단원 하나('c1') · 여러 개('c1+c3', 단원 안 차례대로) */
   var unit = function () { return UNITS.filter(function (u) { return u.id === S.unit; })[0] || UNITS[0]; };
+  /* 학년: 단원 파일의 grade(없으면 중2). 처음 화면에는 지금 고른 단원의 학년 단원만 보인다 */
+  var gradeOf = function (u) { return (u || unit()).grade || 2; };
+  var GRADES = UNITS.map(function (u) { return gradeOf(u); }).filter(function (g, i, a) { return a.indexOf(g) === i; }).sort();
   var chaps = function () { return unit().chapters.map(function (c) { return { id: c.id, name: c.name }; }).concat([{ id: 'all', name: '처음부터 끝까지' }]); };
   var chList = function (ch) { return ch === 'all' ? unit().chapters.map(function (c) { return c.id; }) : String(ch || '').split('+'); };
   /* 고른 중단원들을 단원 안 차례로 묶는다. 다 고르면 'all', 하나도 없으면 null */
@@ -611,7 +620,13 @@ html.wide #result.norev .r-r{display:none}
 
   /* ── 처음 화면 ── */
   function renderHome() {
-    $('#units').innerHTML = UNITS.map(function (u) {
+    var g = gradeOf();
+    $('#hub').textContent = '과학 119 · 중' + g + ' 과학';
+    $('#grades').hidden = GRADES.length < 2;
+    $('#grades').innerHTML = GRADES.map(function (x) {
+      return '<button class="grade" data-grade="' + x + '" aria-pressed="' + (x === g) + '">중' + x + '</button>';
+    }).join('');
+    $('#units').innerHTML = UNITS.filter(function (u) { return gradeOf(u) === g; }).map(function (u) {
       return '<button class="unit" data-unit="' + u.id + '" aria-pressed="' + (u.id === S.unit) + '">' + esc(u.name) + '</button>';
     }).join('');
     var cur = S.ch === 'all' ? [] : chList(S.ch);
@@ -641,6 +656,11 @@ html.wide #result.norev .r-r{display:none}
       gl.textContent = '이번 주 OX퀴즈 랭킹' + (d.top.length ? ' · 1위 ' + d.top[0].score + '문제' : ' · 아직 비어 있어요'); gl.hidden = false;
     }).catch(function () {});
   }
+  $('#grades').addEventListener('click', function (e) {
+    var b = e.target.closest('.grade'); if (!b || +b.dataset.grade === gradeOf()) return;
+    var u = UNITS.filter(function (x) { return gradeOf(x) === +b.dataset.grade; })[0]; if (!u) return;
+    S.unit = u.id; S.ch = u.chapters[0].id; save(); renderHome(); tone(700, 0.05, 'triangle', 0.06);
+  });
   $('#units').addEventListener('click', function (e) {
     var b = e.target.closest('.unit'); if (!b || b.dataset.unit === S.unit) return;
     S.unit = b.dataset.unit; S.ch = unit().chapters[0].id; save(); renderHome(); tone(700, 0.05, 'triangle', 0.06);
@@ -1009,7 +1029,7 @@ html.wide #result.norev .r-r{display:none}
     if (R.beatName) { x.fillStyle = css('--blue'); x.font = F(44); x.fillText(R.beatName + '의 기록을 넘음', W / 2, 1128); }
     x.save(); x.translate(W / 2, 1186); x.rotate(-0.05); x.fillStyle = css('--pen'); x.font = F(64); x.fillText(R.say, 0, 0); x.restore();
     x.strokeStyle = css('--gray'); x.lineWidth = 2; x.beginPath(); x.moveTo(70, 1254); x.lineTo(W - 70, 1254); x.stroke();
-    x.fillStyle = css('--gray'); x.font = F(36); x.textAlign = 'left'; x.fillText('중2 과학', 70, 1306);
+    x.fillStyle = css('--gray'); x.font = F(36); x.textAlign = 'left'; x.fillText('중' + gradeOf() + ' 과학', 70, 1306);
     x.textAlign = 'right'; x.fillText('@science_is_jo', W - 70, 1306);
     return c;
   }
@@ -1137,6 +1157,8 @@ html.wide #result.norev .r-r{display:none}
 
   /* ── 학자 기록 깨기 ── 스피드 OX퀴즈 점수로 학자를 한 명씩 넘는다. [이름, 넘어야 할 점수, 한 줄 소개] */
   var RIVALS = {
+    solar: [['아리스타르코스', 8, '태양이 지구보다 훨씬 크다고 보고, 지구가 태양 둘레를 돈다고 생각했다.'], ['코페르니쿠스', 12, '태양을 가운데 두고 행성들이 그 둘레를 도는 우주를 내놓았다.'], ['케플러', 16, '행성이 타원 궤도를 따라 태양 둘레를 돈다는 것을 밝혔다.'],
+      ['갈릴레이', 20, '망원경으로 목성의 위성 네 개와 태양의 흑점을 관측했다.'], ['슈바베', 24, '흑점 수가 몇 년을 주기로 늘었다 줄었다 하는 것을 찾았다.'], ['캐링턴', 28, '태양의 플레어를 처음으로 관측해 기록했다.']],
     elec: [['탈레스', 8, '호박을 문지르면 가벼운 물체가 끌려온다고 기록했다.'], ['프랭클린', 12, '연을 날려 번개가 전기라는 것을 보였다.'], ['볼타', 16, '처음으로 전지를 만들었다.'],
       ['옴', 20, '전압·전류·저항 사이의 관계를 밝혔다.'], ['외르스테드', 24, '전류가 나침반 바늘을 움직이는 것을 발견했다.'], ['패러데이', 28, '전동기의 원리를 처음 보였다.']],
     star: [['히파르코스', 8, '별을 밝기에 따라 1등급부터 6등급으로 나눴다.'], ['갈릴레이', 12, '망원경으로 은하수가 수많은 별이라는 것을 보았다.'], ['베셀', 16, '별의 연주 시차를 처음으로 쟀다.'],
