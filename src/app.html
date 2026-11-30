@@ -491,6 +491,21 @@ html.wide #result.norev .r-r{display:none}
   if (!S.plan || typeof S.plan !== 'object') S.plan = {};
   var save = function () { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
+  /* ── 주소로 범위 바로 열기 ── ?u=단원 id&c=중단원 id(또는 all). 움직이는 개념 페이지에서 카드를 보고 넘어올 때 쓴다.
+     예: ?u=elec&c=c2 → 전기와 자기 · 전기의 이용. 고른 뒤 주소에서 u · c 는 지운다(?s= 같은 다른 값은 남긴다). */
+  var LINKED = null;
+  (function () {
+    var q = null; try { q = new URLSearchParams(location.search); } catch (e) { return; }
+    var u = q.get('u'), c = q.get('c'); if (!u) return;
+    var U = UNITS.filter(function (x) { return x.id === u; })[0]; if (!U) return;
+    S.unit = U.id;
+    S.ch = c === 'all' || U.chapters.some(function (x) { return x.id === c; }) ? c : U.chapters[0].id;
+    LINKED = { unit: U.id, ch: S.ch }; save();
+    q.delete('u'); q.delete('c');
+    var rest = q.toString();
+    try { history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash); } catch (e) {}
+  })();
+
   /* ── 소리 · 진동 ── */
   var AC = null;
   function ac() {
@@ -1227,6 +1242,7 @@ html.wide #result.norev .r-r{display:none}
   fit();
 
   renderHome();
+  if (LINKED) toast(unit().name + ' · ' + chName(S.ch) + ' 범위를 열었어요.', 2400);
 
   /* ── 바뀐 내용 알림 ── NEWS(src/news.js)의 id 를 아직 못 본 기기에 한 번 띄운다. 처음 화면 아래 「바뀐 내용」으로 다시 볼 수 있다. */
   function showNews() {
