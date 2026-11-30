@@ -65,7 +65,8 @@ font_css = ("/* 네이버 나눔손글씨 바른히피에서 이 화면에 쓰�
             f"@font-face{{font-family:'NoteHand';src:url(data:font/woff2;base64,{b64}) format('woff2');font-display:block}}")
 
 # 3) 묶기
-page = app.replace('/*__FONT__*/', font_css).replace('/*__CONTENT__*/', content)
+ssaem = 'data:image/webp;base64,' + base64.b64encode((HERE / 'src' / 'ssaem.webp').read_bytes()).decode()   # 쌤 응원 아이콘(176×176)
+page = app.replace('/*__FONT__*/', font_css).replace('/*__CONTENT__*/', content).replace('__SSAEM__', ssaem)
 head, body = page.split('<!--BODY-->')
 (HERE / 'artifact.html').write_text(head + body, encoding='utf-8')
 full = ('<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n'
