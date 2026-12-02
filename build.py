@@ -15,7 +15,7 @@ sys.stdout.reconfigure(encoding='utf-8')
 HERE = pathlib.Path(__file__).resolve().parent
 app = (HERE / 'src' / 'app.html').read_text(encoding='utf-8')
 units = sorted((HERE / 'src' / 'units').glob('*.js'))
-figs = '\n'.join((HERE / 'src' / f).read_text(encoding='utf-8') for f in ('figs.js', 'figs_note.js', 'figs_anim.js', 'figs_more.js', 'figs_solar.js'))   # 뒤 파일이 같은 이름을 덮는다
+figs = '\n'.join((HERE / 'src' / f).read_text(encoding='utf-8') for f in ('figs.js', 'figs_note.js', 'figs_anim.js', 'figs_more.js', 'figs_solar.js', 'figs_force.js', 'figs_gas.js'))   # 뒤 파일이 같은 이름을 덮는다
 units_js = '\n'.join(u.read_text(encoding='utf-8') for u in units)
 news = (HERE / 'src' / 'news.js').read_text(encoding='utf-8')   # 바뀐 내용 알림
 spots = (HERE / 'src' / 'spots.js').read_text(encoding='utf-8')   # 답한 뒤 보여 줄 노트 조각과 자리(tools/note_spots.py 가 만든다)
@@ -84,8 +84,8 @@ full = ('<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
         '<meta name="theme-color" content="#fffefc">\n'
         '<meta property="og:title" content="Handy Note · 손 안에서 복습하기">\n'
-        '<meta property="og:description" content="중2 동물과 에너지 · 전기와 자기 · 별과 우주, 중1 태양계. 틀린 설명을 찾아 누르면 빨간 펜으로 고쳐 줘요.">\n'
-        '<meta name="description" content="중2 동물과 에너지 · 전기와 자기 · 별과 우주, 중1 태양계. 틀린 설명을 찾아 누르면 빨간 펜으로 고쳐 줘요.">\n'
+        '<meta property="og:description" content="중2 동물과 에너지 · 전기와 자기 · 별과 우주, 중1 힘의 작용 · 기체의 성질 · 태양계. 틀린 설명을 찾아 누르면 빨간 펜으로 고쳐 줘요.">\n'
+        '<meta name="description" content="중2 동물과 에너지 · 전기와 자기 · 별과 우주, 중1 힘의 작용 · 기체의 성질 · 태양계. 틀린 설명을 찾아 누르면 빨간 펜으로 고쳐 줘요.">\n'
         + head + '</head>\n<body>\n' + body.strip() + '\n</body>\n</html>\n')
 (HERE / 'index.html').write_text(full, encoding='utf-8')
 print(f'단원 파일 {len(units)}개 · 문제 줄 {n_lines}개 · 글자 {len(have)}개 → 글꼴 {len(buf.getvalue())/1024:.0f} KB · index.html {len(full.encode("utf-8"))/1024:.0f} KB')
