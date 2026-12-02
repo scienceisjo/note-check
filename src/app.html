@@ -5,7 +5,7 @@
 /* 모눈 노트 한 장을 휴대폰 폭 기둥으로 세운다. 글자는 전부 단권화와 같은 손글씨, 튀는 색은 빨간 펜 하나. */
 :root{ /* ui-ok: 종이색·모눈색은 단권화 PDF 그대로 */
   --paper:#fffefc; --grid:#e5e9e8; --card:#ffffff;
-  --ink:#121718; --gray:#465154; --faint:#8b9698;
+  --ink:#121718; --gray:#343e41; --faint:#6c787b;   /* 2026-12-02 글씨 진하게: 회색 글을 한 단계 진하게(옛 #465154 · #8b9698) */
   --green:#3f7a62; --blue:#345f8b; --pen:#d63a2f;
   --hl-green:#c9f0ae; --hl-yellow:#ffe889; --press:rgba(52,95,139,.09);
   --hand:'NoteHand','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
@@ -23,6 +23,10 @@ body{
   -webkit-user-select:none;user-select:none;touch-action:manipulation;overscroll-behavior:none;
 }
 button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation}
+/* 글씨 진하게(2026-12-02 선생님 요청): 손글씨 획이 가늘어 휴대폰에서 흐리다. 글자 둘레에 같은 색 선을 얇게 둘러 획을 두껍게 한다.
+   그림(SVG) 속 글자는 그림마다 굵기를 맞춰 두었으니 건드리지 않는다. 결과 카드(캔버스)는 drawCard 에서 같은 비율로 두른다. */
+body{-webkit-text-stroke:.42px currentColor}
+svg text,svg tspan{-webkit-text-stroke:0}
 button:focus-visible{outline:2px dashed var(--blue);outline-offset:3px}
 p,h1,h2{margin:0;font-weight:400}
 svg{display:block}
@@ -311,6 +315,49 @@ html.wide #skip{width:100%;max-width:820px;margin:0 auto}
 .lg-r .lg-empty{margin:0 0 10px 24px;font-size:17px}
 .lg-note{margin-top:22px;font-size:16px;line-height:1.5;color:var(--faint)}
 html.wide #log{width:100%;max-width:820px;margin:0 auto}
+/* 학습 점검표(2026-12-02): 토막마다 상태 · 스스로 체크 · 다음에 할 것 */
+.pg-home{display:block;width:100%;box-sizing:border-box;text-align:left;margin-top:14px;padding:10px 14px 11px;background:var(--card);border:1.8px solid var(--ink);border-radius:var(--sketch);box-shadow:3px 4px 0 rgba(18,23,24,.08)}
+.pg-home:active{transform:translate(1px,2px);box-shadow:1px 1px 0 rgba(18,23,24,.08)}
+.pg-home b{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:400;font-size:25px}
+.pg-home b i{font-style:normal;font-size:17px;color:var(--blue);white-space:nowrap}
+.pg-home > span:last-child{display:block;margin-top:4px;font-size:18px;color:var(--gray)}
+.meter{display:block;height:10px;margin-top:6px;border:1.5px solid var(--ink);border-radius:9px 4px 8px 5px;overflow:hidden;background:var(--paper)}
+.meter i{display:block;height:100%;background:var(--hl-green);border-right:1.5px solid var(--ink);box-sizing:border-box}
+.meter i.z{border-right:0}
+.pg-sum{display:grid;gap:10px;margin-top:12px;padding:10px 14px 12px;background:var(--card);border:1.6px solid var(--ink);border-radius:var(--sketch2);box-shadow:2px 3px 0 rgba(18,23,24,.08)}
+.pg-m{font-size:19px;line-height:1.3}
+.pg-m > em{float:right;font-style:normal;color:var(--blue);font-size:17px}
+.pg-m .meter{clear:both}
+.pg-next{margin-top:14px}
+.pg-next .plan-card > b i{font-size:16px;color:var(--gray)}
+.pg-next .plan-card > span{font-size:19px;color:var(--ink)}
+.pg-key{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:16px;font-size:16px;color:var(--gray)}
+.pg-key span{display:flex;align-items:center;gap:4px}
+.pg-key svg{width:17px;height:17px}
+.pg-sec{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:7px 0;border-bottom:1px dashed var(--grid)}
+.pg-sec:last-child{border-bottom:0}
+.pg-sec.now{background:linear-gradient(90deg,var(--hl-yellow),transparent 85%);border-radius:6px}
+.pg-go{flex:1;min-width:0;display:flex;align-items:flex-start;gap:8px;text-align:left;font-size:20px;line-height:1.3;padding:2px 0;border-radius:6px}
+.pg-go:active{background:var(--press)}
+.pg-ic{width:22px;height:22px;flex:none;margin-top:1px}
+.pg-ic svg{width:22px;height:22px}
+.pg-key .k-todo,.st-todo .pg-ic{color:var(--faint)}
+.pg-key .k-doing,.st-doing .pg-ic{color:var(--blue)}
+.pg-key .k-weak,.st-weak .pg-ic{color:var(--pen)}
+.pg-key .k-done,.st-done .pg-ic{color:var(--green)}
+.pg-t{flex:1;min-width:0}
+.pg-n{display:block;font-size:16px;color:var(--faint)}
+.st-doing .pg-n{color:var(--blue)}
+.st-weak .pg-n{color:var(--pen)}
+.st-done .pg-n{color:var(--green)}
+.pg-self{flex:none;display:flex;align-items:center;gap:6px;font-size:16px;color:var(--gray);padding:4px 0 4px 6px}
+.pg-self .box{width:19px;height:19px;flex:none;border:1.5px solid var(--ink);border-radius:5px 3px 6px 3px;position:relative}
+.pg-self .box svg{position:absolute;left:1px;top:-6px;width:22px;height:22px;color:var(--pen);opacity:0}
+.pg-self[aria-pressed="true"]{color:var(--ink)}
+.pg-self[aria-pressed="true"] .box svg{opacity:1}
+.pg-warn{flex-basis:100%;padding-left:30px;font-size:15px;color:var(--pen)}
+.pglink{color:var(--green);border-bottom-color:var(--green);margin-top:8px;font-size:19px}
+html.wide #prog{width:100%;max-width:820px;margin:0 auto}
 
 /* 쌤 응원(승재쌤 아이콘) — 처음 화면 · 결과 · 학습 기록의 오른쪽 아래. 말풍선은 눌리지 않게 해서 아래 단추를 가리지 않는다 */
 .cheer{zoom:var(--z,1);position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:15;display:flex;align-items:flex-end;gap:8px;pointer-events:none}
@@ -321,7 +368,7 @@ html.wide #log{width:100%;max-width:820px;margin:0 auto}
 @keyframes chHop{30%{transform:translateY(-8px) rotate(-7deg)}65%{transform:translateY(0) rotate(5deg)}}
 .ch-bub{max-width:min(250px,62vw);margin:0 0 30px;word-break:keep-all;overflow-wrap:break-word;padding:7px 12px 9px;font-size:18px;line-height:1.35;color:var(--ink);background:var(--card);border:1.8px solid var(--ink);border-radius:16px 16px 4px 16px;box-shadow:2px 3px 0 rgba(18,23,24,.1);animation:chIn .3s ease-out}
 @keyframes chIn{0%{transform:translateY(8px) scale(.92);opacity:0}100%{transform:none;opacity:1}}
-html:not(.wide) #home,html:not(.wide) #log{padding-bottom:72px}
+html:not(.wide) #home,html:not(.wide) #log,html:not(.wide) #prog{padding-bottom:72px}
 @media (prefers-reduced-motion:reduce){.ch-av.hop,.ch-bub{animation:none}}
 @media print{.cheer{display:none!important}}
 
@@ -399,6 +446,7 @@ html.wide #result.norev .r-r{display:none}
     <div class="grades" id="grades" hidden></div>
     <div class="units" id="units"></div>
     <div class="plan" id="plan"></div>
+    <button class="pg-home" id="goProg" type="button" hidden></button>
     </div>
     <div class="h-r">
     <p class="ask">어디를 볼까요? <small>여러 개 골라도 돼요</small><span class="ask-n" id="askN"></span></p>
@@ -465,6 +513,7 @@ html.wide #result.norev .r-r{display:none}
     <div class="acts">
       <button class="btn pri" id="rAgain">한 번 더</button>
       <button class="btn" id="rCard">결과 카드</button>
+      <button class="btn" id="rProg" hidden>점검표</button>
       <button class="btn" data-home>처음으로</button>
     </div>
   </section>
@@ -473,6 +522,7 @@ html.wide #result.norev .r-r{display:none}
     <div class="bar"><button class="back" data-home>← 처음으로</button><span class="mid"></span><span class="num"></span></div>
     <p class="res-h"><span class="hl-g">내 학습 기록</span></p>
     <p class="lg-sub" id="lgSub"></p>
+    <button class="again pglink" id="lgProg">학습 점검표 보기</button>
     <p class="rev-h"><span class="hl-g">다시 볼 설명</span></p>
     <p class="lg-help">틀렸거나 「모르겠어요」로 넘긴 설명이에요. 다시 풀어서 맞히면 여기서 빠져요.</p>
     <div id="lgWeak"></div>
@@ -490,6 +540,18 @@ html.wide #result.norev .r-r{display:none}
     <div id="skList"></div>
     <p class="lg-note">뺀 문제는 이 기기의 이 브라우저에만 저장돼요. 문제를 뺀 범위에서 푼 스피드 OX퀴즈 점수는 랭킹에 올라가지 않아요.</p>
     <button class="again" id="skReset" hidden></button>
+  </section>
+
+  <section class="scr" id="prog" hidden>
+    <div class="bar"><button class="back" data-home>← 처음으로</button><span class="mid"></span><span class="num"></span></div>
+    <p class="res-h"><span class="hl-g">학습 점검표</span></p>
+    <p class="lg-sub" id="pgSub"></p>
+    <div class="pg-sum" id="pgSum"></div>
+    <div class="pg-next" id="pgNext"></div>
+    <p class="pg-key" id="pgKey"></p>
+    <p class="lg-help">토막 이름을 누르면 그 토막만 풀어요. 문제를 풀면 상태가 저절로 바뀌어요. 노트를 덮고 그 토막을 말로 설명할 수 있으면 「설명 가능」에 스스로 체크해요.</p>
+    <div id="pgList"></div>
+    <p class="lg-note">점검표는 이 기기의 이 브라우저에만 저장돼요. 「시험 범위 맞추기」로 뺀 문제는 세지 않아요.</p>
   </section>
 
   <section class="scr" id="rank" hidden>
@@ -608,6 +670,15 @@ html.wide #result.norev .r-r{display:none}
   if (!S.weak || typeof S.weak !== 'object') S.weak = {};
   if (!S.plan || typeof S.plan !== 'object') S.plan = {};
   if (!S.skip || typeof S.skip !== 'object') S.skip = {};
+  /* 학습 점검표(2026-12-02): S.tried[줄 id] = 1 은 한 번이라도 푼 문제(S.seen 은 방문 세기의 날짜라 이름을 달리했다), S.self[토막 key] = 날짜 는 학생이 「설명 가능」에 체크한 날.
+     S.tried 가 없던 기기는 지난 기록(틀린 줄 · 다시 볼 설명 · 전부 풀기에서 지난 자리)으로 채워 둔다. */
+  if (!S.self || typeof S.self !== 'object') S.self = {};
+  if (!S.tried || typeof S.tried !== 'object') {
+    S.tried = {};
+    S.log.forEach(function (r) { (r.w || []).forEach(function (x) { S.tried[x[0]] = 1; }); });
+    Object.keys(S.weak).forEach(function (id) { S.tried[id] = 1; });
+    if (S.allrun && Array.isArray(S.allrun.ids)) S.allrun.ids.slice(0, S.allrun.pos || 0).forEach(function (id) { S.tried[id] = 1; });
+  }
   var save = function () { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
   /* ── 주소로 범위 바로 열기 ── ?u=단원 id&c=중단원 id(또는 all, 여러 개는 c1,c3). 애니메이션 단권화 총정리본(옛 이름 움직이는 개념, moving-concepts)에서 카드를 보고 넘어올 때 쓴다.
@@ -664,7 +735,7 @@ html.wide #result.norev .r-r{display:none}
   /* ── 화면 바꾸기 ── */
   var G = null;
   function show(id) {
-    ['home', 'catch', 'swipe', 'result', 'rank', 'log', 'skip'].forEach(function (x) { $('#' + x).hidden = x !== id; });
+    ['home', 'catch', 'swipe', 'result', 'rank', 'log', 'skip', 'prog'].forEach(function (x) { $('#' + x).hidden = x !== id; });
     cheerShow(id);
     window.scrollTo(0, 0);
   }
@@ -708,7 +779,7 @@ html.wide #result.norev .r-r{display:none}
       dl.href = 'https://scienceisjo.github.io/note-check/notes/' + nt[0]; dl.setAttribute('download', unit().name + ' 손글씨 단권화.pdf');
       $('b', dl).textContent = '손글씨 단권화 PDF 받기'; $('i', dl).textContent = unit().name + ' 개념을 ' + nt[1] + '쪽에 정리한 노트예요.';
     }
-    renderPlan(); renderRival(); renderDuel();
+    renderPlan(); renderRival(); renderDuel(); renderProgHome();
     var gl = $('#goRank'), bd = scopeKey(); gl.hidden = true;
     if (ranked(bd)) getBoard(bd).then(function (d) {
       if (scopeKey() !== bd) return;
@@ -803,6 +874,7 @@ html.wide #result.norev .r-r{display:none}
   }
   function pageDone(clean) {
     var p = G.pages[G.pi]; p.done = true;
+    p.rows.forEach(function (r) { S.tried[r.line.id] = 1; });   /* 학습 점검표: 이 장의 문제는 풀었다 */
     if (clean) {
       var st = document.createElement('span'); st.className = 'stamp'; st.textContent = p.missed ? '찾았어요' : '다 찾았어요';
       $('#note').appendChild(st); setTimeout(sfx.done, 180);
@@ -842,14 +914,14 @@ html.wide #result.norev .r-r{display:none}
     var sec = Math.max(1, Math.round((Date.now() - G.t0) / 1000)), R = { found: G.found, total: G.total, miss: G.miss, sec: sec };
     var key = G.key + '.catch', b = S.best[key], isBest = false;
     var better = function (x, y) { var rx = x.found / x.total, ry = y.found / y.total; return rx !== ry ? rx > ry : x.miss !== y.miss ? x.miss < y.miss : x.sec < y.sec; };
-    if (!G.weakOnly && !G.plan && (!b || better(R, b))) { S.best[key] = R; isBest = !!b; }
+    if (!G.weakOnly && !G.plan && !G.sec && (!b || better(R, b))) { S.best[key] = R; isBest = !!b; }
     save();
     var ratio = G.found / G.total;
     showResult({
-      mode: G.plan ? G.plan.n + '일컷 · ' + (G.plan.review ? '복습' : (G.plan.day + 1) + '일째') : G.weakOnly ? '헷갈린 설명 다시 보기' : '틀린 설명 고르기', plan: planFinish(G), big: G.found + ' / ' + G.total, bigL: '찾은 틀린 설명',
+      mode: G.plan ? G.plan.n + '일컷 · ' + (G.plan.review ? '복습' : (G.plan.day + 1) + '일째') : G.sec ? '토막 풀기 · ' + G.sec.t : G.weakOnly ? '헷갈린 설명 다시 보기' : '틀린 설명 고르기', plan: planFinish(G), prog: !!G.sec, big: G.found + ' / ' + G.total, bigL: '찾은 틀린 설명',
       stat: '헛짚음 ' + G.miss + '번 · ' + fmt(sec), isBest: isBest,
       say: ratio === 1 && !G.miss ? '하나도 안 놓쳤군, 자네.' : ratio === 1 ? '다 찾았군. 헛짚음만 줄이게.' : ratio >= 0.6 ? '조금만 더 보면 되겠어.' : '노트를 한 번 더 읽고 오게.',
-      review: G.review, again: G.plan ? (function (pn) { return function () { if (pn.review) startReview(); else startPlan(pn.day); }; })(G.plan) : (function (w) { return function () { startCatch(w && LINES.filter(inCh(S.ch)).some(function (l) { return S.weak[l.id]; })); }; })(G.weakOnly)
+      review: G.review, again: G.plan ? (function (pn) { return function () { if (pn.review) startReview(); else startPlan(pn.day); }; })(G.plan) : G.sec ? (function (k) { return function () { startSec(k); }; })(G.sec.key) : (function (w) { return function () { startCatch(w && LINES.filter(inCh(S.ch)).some(function (l) { return S.weak[l.id]; })); }; })(G.weakOnly)
     });
   });
 
@@ -920,7 +992,7 @@ html.wide #result.norev .r-r{display:none}
   }
   function answer(sayRight) {
     var c = G && G.mode === 'swipe' ? G.card : null; if (!c || c.done || G.over) return;
-    c.done = true; c.said = sayRight ? 1 : -1; G.n++; $('#sHint').hidden = true;
+    c.done = true; c.said = sayRight ? 1 : -1; G.n++; $('#sHint').hidden = true; S.tried[c.line.id] = 1;
     var ok = sayRight === !c.wrong, cb = $('#sCombo');
     if (ok) {
       G.score++; G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo); delete S.weak[c.line.id];
@@ -1052,6 +1124,7 @@ html.wide #result.norev .r-r{display:none}
     $('#rBig').textContent = R.big; $('#rBigL').textContent = R.bigL;
     $('#rStat').innerHTML = esc(R.stat) + (R.isBest ? ' <span class="newbest">· 내 최고 기록</span>' : '');
     $('#rSay').textContent = R.say; $('#rRank').hidden = true; paintExtras(R);
+    $('#rProg').hidden = !R.prog; $('#rCard').hidden = !!R.prog;   /* 토막 풀기는 결과 카드 대신 점검표로 돌아간다 */
     var seen = {}, list = R.review.filter(function (v) { if (seen[v.line.id]) return false; seen[v.line.id] = 1; return true; });
     $('#rRevH').hidden = !list.length; $('#result').classList.toggle('norev', !list.length);
     logResult(R, list); $('#rSaved').hidden = !list.length;
@@ -1114,8 +1187,8 @@ html.wide #result.norev .r-r{display:none}
     var sq = e.target.closest('[data-skip]');
     if (sq) { skipLine(sq.dataset.skip); renderLog(); toast('뺐어요. 처음 화면 「시험 범위 맞추기」에서 되돌릴 수 있어요.'); return; }
     var c = e.target.closest('#lgClear'); if (!c) return;
-    if (!c.dataset.arm) { c.dataset.arm = '1'; c.textContent = '한 번 더 누르면 기록과 다시 볼 설명이 모두 지워져요'; return; }
-    S.log = []; S.weak = {}; save(); renderLog(); toast('이 기기의 학습 기록을 지웠어요.');
+    if (!c.dataset.arm) { c.dataset.arm = '1'; c.textContent = '한 번 더 누르면 기록 · 다시 볼 설명 · 점검표가 모두 지워져요'; return; }
+    S.log = []; S.weak = {}; S.tried = {}; S.self = {}; save(); renderLog(); toast('이 기기의 학습 기록을 지웠어요.');
   });
 
   /* ── 시험 범위 맞추기 ── 지금 단원의 파트 · 토막 · 문장마다 넣기/빼기. 체크가 있으면 시험 범위(문제가 나옴). */
@@ -1165,6 +1238,8 @@ html.wide #result.norev .r-r{display:none}
   function drawCard(R) {
     var W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
     var x = c.getContext('2d'), F = function (px) { return px + 'px NoteHand, "Malgun Gothic", sans-serif'; };
+    var fillT = x.fillText.bind(x);   /* 글씨 진하게: 화면과 같은 비율(글자 크기의 2.1% 굵기)로 같은 색 테두리를 두른다 */
+    x.fillText = function (s, a, b) { x.save(); x.strokeStyle = x.fillStyle; x.lineJoin = 'round'; x.lineWidth = (parseFloat(x.font) || 40) * 0.021; x.strokeText(s, a, b); x.restore(); fillT(s, a, b); };
     x.fillStyle = css('--paper'); x.fillRect(0, 0, W, H);
     x.strokeStyle = css('--grid'); x.lineWidth = 1.5; x.beginPath();
     for (var i = 36; i < W; i += 36) { x.moveTo(i, 0); x.lineTo(i, H); }
@@ -1408,6 +1483,119 @@ html.wide #result.norev .r-r{display:none}
     var x = $('#rExtra'); x.innerHTML = h; x.hidden = !h;
   }
 
+  /* ── 학습 점검표(2026-12-02) ── 단원의 토막마다 상태를 보여 주고 다음에 할 토막을 짚어 준다.
+     상태: 아직(한 문제도 안 풂) · 푸는 중(일부만 풂) · 다시 볼 설명(틀린 설명이 남음) · 통과(다 풀었고 틀린 설명이 없음).
+     「설명 가능」은 학생이 스스로 체크한다(노트를 덮고 말로 설명할 수 있을 때). 다음에 할 것 = 차례대로 보아 처음으로 통과하지 못한 토막,
+     다 통과했으면 아직 체크하지 않은 토막. */
+  var PIC = {
+    todo: ICON.ring,
+    doing: '<svg viewBox="0 0 24 24"><path d="M12.500 4C8 3.700 4.300 7.200 4.400 12c.1 4.400 3.500 7.700 7.800 7.600 4.300-.1 7.500-3.500 7.400-7.800-.2-3.900-3-6.900-6.700-7.400" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/><path d="M12 5.200v14.200c-4 0-6.800-3.100-6.900-7.300C5 8.200 8 5.200 12 5.200z" fill="currentColor" opacity=".55"/></svg>',
+    weak: '<svg viewBox="0 0 24 24"><path d="M12.200 4.300 20.200 19.100 3.900 19.500z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/><path d="M12 10v4.300" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/><circle cx="12" cy="16.900" r="1.200" fill="currentColor"/></svg>',
+    done: ICON.check
+  };
+  var qLive = function (s) { return s.lines.filter(function (l) { return l.alts && live(l); }); };
+  function secState(s) {
+    var q = qLive(s), seen = q.filter(function (l) { return S.tried[l.id]; }).length, weak = q.filter(function (l) { return S.weak[l.id]; }).length;
+    return { n: q.length, seen: seen, weak: weak, st: weak ? 'weak' : seen >= q.length ? 'done' : seen ? 'doing' : 'todo' };
+  }
+  function progOf(uid) {
+    var r = { secs: SECS.filter(function (s) { return s.unit === uid && qLive(s).length; }), n: 0, seen: 0, weak: 0, done: 0, self: 0, next: null };
+    r.secs.forEach(function (s) {
+      var st = s.st = secState(s);
+      r.n += st.n; r.seen += st.seen; r.weak += st.weak;
+      if (st.st === 'done') r.done++;
+      if (S.self[s.key]) r.self++;
+      if (!r.next && st.st !== 'done') r.next = s;
+    });
+    r.allDone = r.done === r.secs.length;
+    if (!r.next) r.next = r.secs.filter(function (s) { return !S.self[s.key]; })[0] || null;
+    return r;
+  }
+  var meter = function (f) { var w = Math.round(Math.max(0, Math.min(1, f || 0)) * 100); return '<span class="meter"><i style="width:' + w + '%"' + (w ? '' : ' class="z"') + '></i></span>'; };
+  function renderProgHome() {
+    var pr = progOf(S.unit), T = pr.secs.length, b = $('#goProg');
+    b.hidden = !T; if (!T) return;
+    b.innerHTML = '<b>학습 점검표 <i>통과 ' + pr.done + ' / ' + T + '토막</i></b>' + meter(pr.done / T) +
+      '<span>' + (!pr.next ? '모든 토막을 통과하고 스스로 점검까지 마쳤어요.' : pr.allDone ? '모두 통과! 이제 노트를 덮고 설명해 볼 차례예요.' : '다음에 할 것: ' + esc(pr.next.t)) + '</span>';
+  }
+  function renderProg() {
+    var u = unit(), pr = progOf(u.id), T = pr.secs.length, nx = pr.next;
+    $('#pgSub').textContent = u.name + ' · ' + T + '토막 · ' + pr.n + '문제';
+    $('#pgSum').innerHTML =
+      '<div class="pg-m">풀어 본 문제<em>' + pr.seen + ' / ' + pr.n + '</em>' + meter(pr.n ? pr.seen / pr.n : 0) + '</div>' +
+      '<div class="pg-m">통과한 토막<em>' + pr.done + ' / ' + T + (pr.weak ? ' · 다시 볼 설명 ' + pr.weak + '개' : '') + '</em>' + meter(T ? pr.done / T : 0) + '</div>' +
+      '<div class="pg-m">설명 가능(스스로 체크)<em>' + pr.self + ' / ' + T + '</em>' + meter(T ? pr.self / T : 0) + '</div>';
+    var h = '';
+    if (T && !nx) h = '<div class="plan-card"><b>이 단원 점검 끝</b><span>모든 토막을 통과하고 스스로 점검까지 마쳤어요. 시험 전에 스피드 OX퀴즈로 한 번 더 훑어보세요.</span></div>';
+    else if (nx) {
+      var st = nx.st;
+      var msg = st.st === 'weak' ? '다시 볼 설명이 ' + st.weak + '개 남아 있어요. 틀렸던 설명부터 다시 풀어요.' :
+        st.st === 'doing' ? st.n + '문제 가운데 ' + st.seen + '문제를 풀었어요. 마저 풀어요.' :
+        st.st === 'todo' ? '아직 안 푼 토막이에요. 노트에서 이 토막을 먼저 읽고 풀어 보세요.' :
+        '통과했어요. 노트를 덮고 이 토막을 말로 설명해 보세요. 할 수 있으면 체크!';
+      h = '<div class="plan-card"><b>다음에 할 것 <i>' + esc(CHNAME[nx.ch] || '') + '</i></b><span><span class="hl-y">' + esc(nx.t) + '</span> · ' + msg + '</span>' +
+        '<div class="row3">' + (st.st === 'done'
+          ? '<button class="btn pri" data-pgself="' + nx.key + '">설명할 수 있어요</button><button class="btn" data-pgsec="' + nx.key + '">한 번 더 풀기</button>'
+          : '<button class="btn pri" data-pgsec="' + nx.key + '">' + (st.st === 'weak' ? '다시 풀기' : st.st === 'doing' ? '이어서 풀기' : '이 토막 풀기') + '</button>') +
+        '<span class="grow"></span></div></div>';
+    }
+    $('#pgNext').innerHTML = h;
+    $('#pgKey').innerHTML = [['todo', '아직'], ['doing', '푸는 중'], ['weak', '다시 볼 설명'], ['done', '통과']].map(function (k) { return '<span class="k-' + k[0] + '">' + PIC[k[0]] + k[1] + '</span>'; }).join('');
+    $('#pgList').innerHTML = u.chapters.map(function (c) {
+      var secs = pr.secs.filter(function (s) { return s.ch === c.id; }); if (!secs.length) return '';
+      var d = secs.filter(function (s) { return s.st.st === 'done'; }).length;
+      return '<div class="sk-ch"><div class="sk-chh"><b>' + esc(c.name) + '</b><span>통과 ' + d + ' / ' + secs.length + '토막</span></div>' + secs.map(function (s) {
+        var st = s.st, me = !!S.self[s.key];
+        var lab = st.st === 'todo' ? '아직 · ' + st.n + '문제' : st.st === 'doing' ? '푸는 중 · ' + st.seen + ' / ' + st.n : st.st === 'weak' ? '다시 볼 설명 ' + st.weak + '개' : '통과 · ' + st.n + '문제';
+        return '<div class="pg-sec st-' + st.st + (s === nx ? ' now' : '') + '"><button class="pg-go" data-pgsec="' + s.key + '"><span class="pg-ic">' + PIC[st.st] + '</span><span class="pg-t">' + esc(s.t) + '<span class="pg-n">' + lab + '</span></span></button>' +
+          '<button class="pg-self" data-pgself="' + s.key + '" aria-pressed="' + me + '"><span class="box">' + ICON.check + '</span>설명 가능</button>' +
+          (me && st.weak ? '<span class="pg-warn">체크했지만 틀린 설명이 ' + st.weak + '개 남아 있어요. 다시 풀어 보세요.</span>' : '') + '</div>';
+      }).join('') + '</div>';
+    }).join('');
+  }
+  function openProg() {
+    renderProg(); show('prog');
+    setTimeout(function () {
+      if ($('#prog').hidden) return;
+      var pr = progOf(S.unit);
+      if (!pr.secs.length) return;
+      $('#cheer').hidden = false;   /* 점검표에서는 한마디만 하고 들어간다(오른쪽 아래 「설명 가능」 칸을 가리지 않게) */
+      if (!pr.next) cheerSay('progAll');
+      else if (pr.allDone) cheerSay('progSelf');
+      else if (!pr.seen) cheerSay('progStart', { t: pr.next.t });
+      else cheerSay('prog', { k: pr.done, t: pr.next.t });
+    }, 500);
+  }
+  /* 토막 하나만 풀기(틀린 설명 고르기). 다시 볼 설명이 있으면 그 줄에 먼저 틀린 말을 넣는다. 최고 기록에는 넣지 않는다. */
+  function startSec(key) {
+    var s = SECS.filter(function (x) { return x.key === key; })[0], q = s ? qLive(s) : [];
+    if (!q.length) { toast('이 토막의 문제를 모두 뺐어요.'); return; }
+    var isWeak = function (l) { return !!S.weak[l.id]; };
+    var np = Math.ceil(q.length / 5), size = Math.ceil(q.length / np), pages = [];
+    for (var i = 0; i < q.length; i += size) {
+      var part = q.slice(i, i + size);
+      var wrongs = shuffle(part.filter(isWeak)).concat(shuffle(part.filter(function (l) { return !isWeak(l); }))).slice(0, part.length >= 4 ? 2 : 1);
+      pages.push({ sec: s, done: false, rows: part.map(function (l) { return { line: l, wrong: wrongs.indexOf(l) >= 0 ? 1 + rand(l.alts.length - 1) : 0, state: '' }; }) });
+    }
+    G = { mode: 'catch', ch: s.ch, key: scopeKey(), weakOnly: false, sec: s, pages: pages, pi: 0, found: 0, miss: 0, t0: Date.now(), review: [],
+      total: pages.reduce(function (a, pg) { return a + pg.rows.filter(function (r) { return r.wrong; }).length; }, 0) };
+    ac(); show('catch'); renderPage(); hit(['play:catch']);
+  }
+  $('#goProg').addEventListener('click', openProg);
+  $('#lgProg').addEventListener('click', openProg);
+  $('#rProg').addEventListener('click', function () { G = null; save(); renderHome(); openProg(); });
+  $('#prog').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pgself]');
+    if (b) {
+      var k = b.dataset.pgself;
+      if (S.self[k]) delete S.self[k]; else S.self[k] = today();
+      save(); renderProg(); tone(S.self[k] ? 880 : 600, 0.05, 'triangle', 0.06);
+      if (S.self[k] && !progOf(S.unit).next) { $('#cheer').hidden = false; cheerSay('progAll'); }
+      return;
+    }
+    if ((b = e.target.closest('[data-pgsec]'))) startSec(b.dataset.pgsec);
+  });
+
   /* ── N일컷 ── 단원의 토막을 차례대로 N일 치로 나누고, 하루 분량을 「틀린 설명 고르기」로 한 줄도 빠짐없이 푼다. */
   var today = function () { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
   var cnt = function (s) { return s.lines.filter(function (l) { return l.alts && live(l); }).length; };
@@ -1511,7 +1699,7 @@ html.wide #result.norev .r-r{display:none}
     var k = e.key, stop = function () { e.preventDefault(); };
     if (!$('#news').hidden) { if (k === 'Enter' || k === 'Escape' || k === ' ') { stop(); $('#news').hidden = true; } return; }
     if (!$('#sheet').hidden) { if (k === 'Escape') { stop(); $('#sheet').hidden = true; } return; }
-    if (!$('#log').hidden || !$('#skip').hidden) { if (k === 'Escape') { stop(); goHome(); } return; }
+    if (!$('#log').hidden || !$('#skip').hidden || !$('#prog').hidden) { if (k === 'Escape') { stop(); goHome(); } return; }
     if (G && G.mode === 'swipe') {
       if (k === 'ArrowLeft' || /^[xXㅌ]$/.test(k)) { stop(); answer(false); }
       else if (k === 'ArrowRight' || /^[oOㅐ]$/.test(k)) { stop(); answer(true); }
@@ -1570,7 +1758,11 @@ html.wide #result.norev .r-r{display:none}
     logSome: ['여기 있는 설명만 다시 맞히면 끝일세.', '하나씩 지워 가는 재미가 있지?'],
     pageGood: ['눈이 매섭군, 자네.', '깔끔하네. 다음 장 가세.', '좋아, 이대로 쭉 가세.'],
     pageOk: ['다 찾았군. 헛짚은 줄은 한 번 더 읽어 두게.'],
-    pageSkip: ['괜찮네. 방금 본 건 이제 안 틀리네.', '모르는 걸 찾은 것도 공부일세.', '빨간 펜 설명 한 번 읽고 가세.']
+    pageSkip: ['괜찮네. 방금 본 건 이제 안 틀리네.', '모르는 걸 찾은 것도 공부일세.', '빨간 펜 설명 한 번 읽고 가세.'],
+    progStart: ['한 토막씩 차례로 가 보세. 첫 토막은 「{t}」일세.'],
+    prog: ['통과한 토막이 {k}개일세. 다음은 「{t}」 차례네.', '{k}토막 통과했군. 「{t}」만 넘으면 또 한 칸일세.'],
+    progSelf: ['다 통과했군. 이제 노트를 덮고 말로 설명해 보게. 말로 되면 진짜 아는 걸세.'],
+    progAll: ['이 단원을 다 점검했군, 자네. 시험 전에 스피드 OX퀴즈로 한 번 더 굳히게.']
   };
   var chScr = 'home', chT = 0, chLast = {}, chHi = false;
   var CH_STAY = { home: 1, result: 1, log: 1 };
