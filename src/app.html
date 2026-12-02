@@ -190,9 +190,16 @@ svg{display:block}
 .nv-r{position:absolute;box-sizing:border-box;border:2.4px solid var(--pen);border-radius:var(--sketch2);pointer-events:none;animation:write .3s .2s ease-out backwards}
 @media (hover:hover) and (pointer:fine){.nv-v{cursor:grab}}
 /* 틀린 설명 고르기: 한 장을 끝내면 줄 아래에 그 토막의 노트 */
-.note .nv{margin:14px 0 4px;padding:0 4px}
-.note .nv-v{flex:none;height:300px}
-html.wide .note.hasfig > .nv{grid-column:1 / -1}
+/* 틀린 설명 고르기: 노트는 스크롤하지 않아도 보이게 화면 아래(다음 장 단추 바로 위)에 붙는다. 끝까지 내리면 줄 아래 제자리로 돌아간다 */
+#note .nv{position:sticky;bottom:78px;z-index:3;margin:14px -4px 0;padding:8px 8px 6px;background:var(--card);border-radius:10px 10px 4px 4px;box-shadow:0 -9px 14px -10px rgba(18,23,24,.38);animation:sheet .26s ease-out}
+#note .nv-v{flex:none;height:240px}
+@keyframes sheet{from{transform:translateY(34px);opacity:0}}
+/* 넓은 화면에 그림이 있으면 노트는 왼쪽 칸 그림 아래, 줄은 오른쪽 칸 그대로 */
+html.wide #note.spotted.hasfig{grid-template-rows:auto auto 1fr;grid-auto-flow:row dense}
+html.wide #note.spotted.hasfig.hasref{grid-template-rows:auto auto auto 1fr}
+html.wide #note.spotted.hasfig > .rows{grid-row:span 2}
+html.wide #note.spotted.hasfig > .nv{grid-column:1;margin:12px 0 0;box-shadow:none}
+html.wide #note.spotted.hasfig > .fig svg{max-height:190px}   /* 그림을 줄여 노트 칸 자리를 낸다 */
 
 /* 결과 */
 .res-h{margin-top:10px;font-size:24px;color:var(--green)}
@@ -388,6 +395,7 @@ html.wide #prog{width:100%;max-width:820px;margin:0 auto}
 /* 쌤 응원(승재쌤 아이콘) — 처음 화면 · 결과 · 학습 기록의 오른쪽 아래. 말풍선은 눌리지 않게 해서 아래 단추를 가리지 않는다 */
 .cheer{zoom:var(--z,1);position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:15;display:flex;align-items:flex-end;gap:8px;pointer-events:none}
 .cheer.up{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+.cheer.hi{top:calc(54px + env(safe-area-inset-top,0px));bottom:auto}   /* 아래에 노트가 떠 있으면 위에서 말한다 */
 .ch-av{pointer-events:auto;flex:none;width:58px;height:58px;padding:0;border:2px solid var(--ink);border-radius:50%;background:#fff;overflow:hidden;box-shadow:2px 3px 0 rgba(18,23,24,.14);cursor:pointer}
 .ch-av img{display:block;width:100%;height:100%;object-fit:cover}
 .ch-av.hop{animation:chHop .55s}
@@ -954,6 +962,7 @@ html.wide #result.norev .r-r{display:none}
         return '<button class="row" data-i="' + i + '"><span class="mk" data-k="' + (i + 1) + '">' + ICON.dot + '</span><span class="tx">' + lineHTML(r.line, r.wrong) + '</span></button>';
       }).join('') + '</div>';
     note.classList.toggle('hasfig', !!figHTML(p.sec));   /* 넓은 화면에서 그림을 왼쪽에 둔다 */
+    note.classList.toggle('hasref', !!p.sec.ref); note.classList.remove('spotted');
     note.classList.remove('in'); void note.offsetWidth; note.classList.add('in'); figAuto(note);
     sfx.flip(); updateCatch(); window.scrollTo(0, 0);
   }
@@ -979,9 +988,22 @@ html.wide #result.norev .r-r{display:none}
     $('#cHint').textContent = ''; figPlay($('#note'));
     /* 노트에서 다시 보기: 줄 아래에 이 토막의 노트 조각, 이번 장에서 틀린 설명이었던 줄마다 빨간 상자 */
     var sp = secSpot(p.sec, p.rows.filter(function (r) { return r.wrong; }).map(function (r) { return r.line; }));
-    if (sp) spotShow($('#note'), sp);
+    if (sp) { $('#note').classList.add('spotted'); spotShow($('#note'), sp); catchSpot(); }
     if (clean) cheerPop(p.missed ? 'pageOk' : 'pageGood', p.missed ? 0.6 : 0.4); else cheerPop('pageSkip', 0.8);
   }
+  /* 틀린 설명 고르기의 노트 칸: 다음 장 단추 바로 위에 붙이고, 스크롤 없이 다 보이는 높이로 맞춘다.
+     휴대폰은 화면 높이의 36%(170~300px), 넓은 화면에 그림이 있으면 왼쪽 칸 그림 아래 남은 높이(200~380px) */
+  function catchSpot() {
+    var note = $('#note'), nv = $('.nv', note); if (!nv || $('#catch').hidden) return;
+    var v = $('.nv-v', nv), fig = $('.fig', note), Z = ZOOM || 1;
+    var fh = $('#catch .foot').getBoundingClientRect().height / Z, H = innerHeight / Z, h;
+    nv.style.bottom = Math.round(fh) + 'px';
+    if (WIDE && fig && note.classList.contains('hasfig')) h = H - fh - ((fig.getBoundingClientRect().bottom + scrollY) / Z + 12 + v.offsetTop) - 10;
+    else h = H * 0.36;
+    v.style.height = Math.round(Math.max(WIDE ? 200 : 170, Math.min(WIDE ? 380 : 300, h))) + 'px';
+    spotFit(nv, nv._sp, nv._full);
+  }
+  window.addEventListener('resize', function () { setTimeout(catchSpot, 60); });   /* 창을 돌리거나 바꾸면(fit 이 배율을 고친 뒤) 다시 맞춘다 */
   $('#note').addEventListener('click', function (e) {
     var b = e.target.closest('.row'); if (!b || !G || G.mode !== 'catch') return;
     var p = G.pages[G.pi], r = p.rows[+b.dataset.i]; if (p.done || r.state) return;
@@ -1898,7 +1920,7 @@ html.wide #result.norev .r-r{display:none}
   function cheerShow(id) {
     var el = $('#cheer'); if (!el) return;
     chScr = id; clearTimeout(chT); $('#chBub').hidden = true;
-    el.hidden = !CH_STAY[id]; el.classList.toggle('up', id === 'result');
+    el.hidden = !CH_STAY[id]; el.classList.toggle('up', id === 'result'); el.classList.remove('hi');
   }
   function cheerSay(k, vars, ms) {
     var a = CHEER[k], i = Math.floor(Math.random() * a.length);
@@ -1914,7 +1936,7 @@ html.wide #result.norev .r-r{display:none}
   /* 틀린 설명 고르기: 아래 단추 위에 잠깐 나왔다 들어간다 */
   function cheerPop(k, chance) {
     if (Math.random() > chance) return;
-    var el = $('#cheer'); el.hidden = false; el.classList.add('up');
+    var el = $('#cheer'); el.hidden = false; el.classList.add('up'); el.classList.toggle('hi', !!$('#note .nv'));
     cheerSay(k, null, 2800);
   }
   var dayKey = function (t) { var d = new Date(t); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
