@@ -170,6 +170,29 @@ svg{display:block}
 .oxb svg{width:34px;height:34px}
 .oxb.x svg{color:var(--pen)} .oxb.o svg{color:var(--blue)}
 .oxb.go{background:var(--hl-green)}
+/* 노트에서 다시 보기(2026-12-02): 답한 뒤 그 문장이 나온 손글씨 단권화 조각. 카드가 커지고 문제 그림은 접는다(노트에 같은 그림이 있다) */
+.deck{transition:max-height .2s ease-out}
+#swipe.noted .deck{max-height:600px}
+.card.noted .fig{display:none}
+.card.noted.keepfig .fig{display:block;margin:2px 0 0}   /* 움직이는 그림은 노트와 함께 남긴다 */
+.card.noted.keepfig .fig svg{max-height:104px}
+.card.noted.keepfig .nv{min-height:140px}
+.card.noted .ref{font-size:17px;margin-top:4px}
+.card.noted .tx{margin:4px 0 0;padding:2px 0;font-size:23px}
+.card.noted .fb,.card.noted .why{font-size:19px}
+.nv{display:flex;flex-direction:column;min-height:0}
+.card .nv{flex:1;min-height:150px;margin-top:8px}
+.nv-h{display:flex;align-items:baseline;gap:8px;font-size:17px;color:var(--green)}
+.nv-z{margin-left:auto;font-size:16px;color:var(--blue);border-bottom:1px dashed var(--blue);padding:0 1px}
+.nv-v{flex:1;min-height:0;margin-top:4px;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;background:#fcfbf7;border:1.5px solid var(--ink);border-radius:6px 10px 7px 9px}
+.nv-p{position:relative;margin:0 auto}
+.nv-p img{display:block;width:100%;height:100%;-webkit-user-drag:none}
+.nv-r{position:absolute;box-sizing:border-box;border:2.4px solid var(--pen);border-radius:var(--sketch2);pointer-events:none;animation:write .3s .2s ease-out backwards}
+@media (hover:hover) and (pointer:fine){.nv-v{cursor:grab}}
+/* 틀린 설명 고르기: 한 장을 끝내면 줄 아래에 그 토막의 노트 */
+.note .nv{margin:14px 0 4px;padding:0 4px}
+.note .nv-v{flex:none;height:300px}
+html.wide .note.hasfig > .nv{grid-column:1 / -1}
 
 /* 결과 */
 .res-h{margin-top:10px;font-size:24px;color:var(--green)}
@@ -662,6 +685,71 @@ html.wide #result.norev .r-r{display:none}
   function figAuto(box) { var f = box.querySelector('.fig'); if (f && !CALM && f.querySelector('svg.mv[data-auto]')) figRun(f); }
   var whyHTML = function (o) { return o.why ? '<span class="why">' + esc(o.why) + '</span>' : ''; };
 
+  /* ── 노트에서 다시 보기(2026-12-02 선생님 요청) ──
+     답한 뒤 그 문장이 나온 손글씨 단권화 조각을 띄우고, 그 줄에 빨간 펜 상자를 친다.
+     조각 그림(notes/cut/*.webp)과 자리(SPOTS, src/spots.js)는 tools/note_spots.py 가 만든다. 노트에 없는 문제는 SPOTS 에 없어서 띄우지 않는다.
+     공개 주소나 이 컴퓨터에서 열면 notes/cut/ 을 그대로, 그 밖(Claude 아티팩트 등)에서는 공개 주소의 그림을 쓴다. */
+  var CUT_BASE = /^(file:|https?:\/\/(scienceisjo\.github\.io|localhost|127\.0\.0\.1)[:/])/.test(location.href) ? 'notes/cut/' : 'https://scienceisjo.github.io/note-check/notes/cut/';
+  var HAS_SPOTS = typeof SPOTS !== 'undefined';
+  function cutOf(unitId, i) {
+    var c = HAS_SPOTS && (SPOTS.cut[unitId] || [])[i];
+    return c ? { i: i, src: CUT_BASE + c[0], w: c[1], h: c[2], z: c[3], page: c[4], boxes: [] } : null;
+  }
+  var boxOf = function (l) { var v = HAS_SPOTS && SPOTS.line[l.id]; return v && v.length > 4 ? { i: v[0], b: v.slice(1) } : null; };
+  /* 문제 하나: 그 문제의 조각 + 자리 */
+  function spotOf(line) {
+    var v = HAS_SPOTS && SPOTS.line[line.id], sp = v && cutOf(line.sec.unit, v[0]);
+    if (sp && v.length > 4) sp.boxes.push(v.slice(1));
+    return sp;
+  }
+  /* 토막 하나: 토막의 조각 + 그 조각에 있는 줄들의 자리 */
+  function secSpot(sec, lines) {
+    var sp = HAS_SPOTS && cutOf(sec.unit, SPOTS.sec[sec.key]);
+    if (sp) lines.forEach(function (l) { var b = boxOf(l); if (b && b.i === sp.i) sp.boxes.push(b.b); });
+    return sp;
+  }
+  function spotHTML(sp) {
+    return '<div class="nv"><p class="nv-h"><span>손글씨 노트 ' + sp.page + '쪽</span><button class="nv-z" type="button" hidden></button></p>' +
+      '<div class="nv-v"><div class="nv-p"><img src="' + sp.src + '" alt="손글씨 노트 ' + sp.page + '쪽에서 이 문장이 나온 부분" draggable="false">' +
+      sp.boxes.map(function (b) { return '<i class="nv-r" style="left:' + b[0] + '%;top:' + b[1] + '%;width:' + b[2] + '%;height:' + b[3] + '%"></i>'; }).join('') +
+      '</div></div></div>';
+  }
+  /* 조각의 크기를 정하고 첫 자리가 보이게 옮긴다.
+     전기 · 별(A4 한 칸)은 칸 폭에 맞추고(너무 커지지 않게 1pt = 1.7px 까지), 동물 카드 · 태양계 쪽은 글자가 읽히는 크기(cut 의 화면 배율)로 키워 옆으로 밀어 본다.
+     full = 조각 전체를 칸 폭에 맞춰 보기(「전체 보기」 단추) */
+  function spotFit(box, sp, full) {
+    var v = $('.nv-v', box), p = $('.nv-p', box); if (!v || !p) return;
+    var vw = v.clientWidth, vh = v.clientHeight, big = sp.w * (sp.z || 1.7);
+    var pw = sp.z && !full ? Math.max(vw, big) : Math.min(vw, big), ph = pw * sp.h / sp.w;
+    p.style.width = pw + 'px'; p.style.height = ph + 'px';
+    var zb = $('.nv-z', box); zb.hidden = !(sp.z && big > vw + 8); zb.textContent = full ? '크게 보기' : '전체 보기';
+    var b = sp.boxes[0];
+    if (!b) { v.scrollLeft = 0; v.scrollTop = 0; return; }
+    var bl = b[0] / 100 * pw, bw = b[2] / 100 * pw;
+    v.scrollLeft = Math.max(0, bw > vw ? bl - 10 : bl + bw / 2 - vw / 2);
+    v.scrollTop = Math.max(0, b[1] / 100 * ph - vh * 0.3);
+  }
+  /* 노트 조각을 box 안에 붙인다. 그림을 못 받으면(오프라인 등) 조용히 뺀다 */
+  function spotShow(box, sp) {
+    box.insertAdjacentHTML('beforeend', spotHTML(sp));
+    var nv = box.lastElementChild; nv._sp = sp; spotFit(nv, sp, false);
+    $('img', nv).addEventListener('error', function () { nv.remove(); box.classList.remove('noted'); });
+    return nv;
+  }
+  function spotPreload(sp) { if (sp) { var im = new Image(); im.src = sp.src; } }
+  /* 「전체 보기 / 크게 보기」 · 마우스로 끌어서 노트 옮기기(손가락은 그냥 밀면 된다) */
+  document.addEventListener('click', function (e) {
+    var z = e.target.closest('.nv-z'); if (!z) return;
+    var nv = z.closest('.nv'); e.stopPropagation(); nv._full = !nv._full; spotFit(nv, nv._sp, nv._full);
+  });
+  var pan = null;
+  document.addEventListener('pointerdown', function (e) {
+    var v = e.target.closest && e.target.closest('.nv-v'); if (!v || e.pointerType !== 'mouse') return;
+    pan = { v: v, x: e.clientX, y: e.clientY, l: v.scrollLeft, t: v.scrollTop }; e.preventDefault();
+  });
+  window.addEventListener('pointermove', function (e) { if (pan) { pan.v.scrollLeft = pan.l - (e.clientX - pan.x) / ZOOM; pan.v.scrollTop = pan.t - (e.clientY - pan.y) / ZOOM; } });
+  window.addEventListener('pointerup', function () { pan = null; });
+
   /* ── 저장(이 휴대폰 안에만) ── */
   var KEY = 'ssaem-note-chaejeom-v1';
   var S = { best: {}, weak: {}, plan: {}, sound: true, unit: UNITS[0].id, ch: UNITS[0].chapters[0].id };
@@ -889,6 +977,9 @@ html.wide #result.norev .r-r{display:none}
       $('#note').appendChild(st); setTimeout(sfx.done, 180);
     }
     $('#cHint').textContent = ''; figPlay($('#note'));
+    /* 노트에서 다시 보기: 줄 아래에 이 토막의 노트 조각, 이번 장에서 틀린 설명이었던 줄마다 빨간 상자 */
+    var sp = secSpot(p.sec, p.rows.filter(function (r) { return r.wrong; }).map(function (r) { return r.line; }));
+    if (sp) spotShow($('#note'), sp);
     if (clean) cheerPop(p.missed ? 'pageOk' : 'pageGood', p.missed ? 0.6 : 0.4); else cheerPop('pageSkip', 0.8);
   }
   $('#note').addEventListener('click', function (e) {
@@ -970,7 +1061,9 @@ html.wide #result.norev .r-r{display:none}
   function nextCard() {
     if (G.i >= G.pool.length) { if (G.all) return endAll(); shuffle(G.pool); G.i = 0; }
     var line = G.pool[G.i++], wrong = Math.random() < 0.5 ? 1 + rand(line.alts.length - 1) : 0;
-    G.card = { line: line, wrong: wrong, done: false, said: 0 };
+    G.card = { line: line, wrong: wrong, done: false, said: 0, spot: spotOf(line) };
+    spotPreload(G.card.spot);   /* 문제를 읽는 동안 노트 조각을 받아 둔다 */
+    $('#swipe').classList.remove('noted');
     card.className = 'card' + (figHTML(line.sec) ? ' hasfig' : ''); card.style.cssText = '';
     card.innerHTML = '<p class="sec"><span class="hl-g">' + esc(line.sec.t) + '</span></p>' +
       (line.sec.ref ? '<p class="ref">' + esc(line.sec.ref) + '</p>' : '') + figHTML(line.sec) +
@@ -985,6 +1078,12 @@ html.wide #result.norev .r-r{display:none}
     var fb = $('.fb', card); fb.hidden = false; fb.innerHTML = esc(msg) + whyHTML(c.line);
     card.style.transition = 'transform .15s'; card.style.transform = '';
     card.querySelectorAll('.st').forEach(function (s) { s.style.opacity = 0; });
+    if (c.spot) {   /* 노트에서 다시 보기: 카드를 키우고 문제 그림 대신 노트 조각 */
+      $('#swipe').classList.add('noted'); card.classList.remove('hasfig'); card.classList.add('noted');
+      if (!CALM && $('.fig svg.mv', card)) card.classList.add('keepfig');   /* 움직이는 그림은 노트 조각과 함께 보여 준다(멈춘 그림은 노트에 같은 그림이 있다) */
+      void $('#deck').offsetHeight; spotShow(card, c.spot);
+      setTimeout(function () { var nv = $('.nv', card); if (nv && G && G.card === c) spotFit(nv, c.spot, nv._full); }, 230);   /* 카드가 다 커진 뒤 자리를 다시 맞춘다 */
+    }
     figPlay(card);
   }
   function fly(dir) {
@@ -1007,7 +1106,11 @@ html.wide #result.norev .r-r{display:none}
       G.score++; G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo); delete S.weak[c.line.id];
       G.missRun = 0; if (SAY[G.combo]) stampSay(SAY[G.combo]);
       sfx.good(G.combo); buzz(12);
-      if (c.wrong) {
+      if (c.spot) {   /* 맞혀도 바로 넘기지 않고 노트의 그 자리를 보여 준다. 보는 동안 시간은 멈춘다 */
+        pause(G, true); card.classList.add('good'); showFix(c, c.wrong ? '틀린 문장 맞아요.' : '맞는 문장 맞아요.');
+        if (c.wrong) sfx.scratch();
+        setWait(true);
+      } else if (c.wrong) {
         var g = G; pause(G, true); card.classList.add('good'); showFix(c, '틀린 문장 맞아요.'); sfx.scratch();
         setTimeout(function () { if (G === g) fly(c.said); }, 900);
       } else fly(c.said);

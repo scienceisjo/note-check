@@ -4,6 +4,7 @@ src/app.html(화면) + src/figs.js · src/figs_note.js · src/figs_anim.js(문�
   → index.html     : 그대로 올리면 되는 완성 파일(GitHub Pages 등)
   → artifact.html  : 머리·몸통 꼬리표 없는 판(Claude 아티팩트로 올릴 때)
 내용을 고치거나 단원을 더하면 다시 돌린다(새 글자가 글꼴에 들어가야 한다).
+src/spots.js(답한 뒤 보여 줄 손글씨 노트 조각과 자리)는 tools/note_spots.py 가 만든다. 단원 파일이나 notes/ 의 PDF 를 바꾸면 그것부터 돌린다.
 글꼴: 네이버 나눔손글씨 바른히피 — font/NanumBaReunHiPi_README.md
 """
 import base64, io, pathlib, re, sys
@@ -17,7 +18,8 @@ units = sorted((HERE / 'src' / 'units').glob('*.js'))
 figs = '\n'.join((HERE / 'src' / f).read_text(encoding='utf-8') for f in ('figs.js', 'figs_note.js', 'figs_anim.js', 'figs_more.js', 'figs_solar.js'))   # 뒤 파일이 같은 이름을 덮는다
 units_js = '\n'.join(u.read_text(encoding='utf-8') for u in units)
 news = (HERE / 'src' / 'news.js').read_text(encoding='utf-8')   # 바뀐 내용 알림
-content = 'var UNITS = [];\n' + figs + '\n' + units_js + '\n' + news
+spots = (HERE / 'src' / 'spots.js').read_text(encoding='utf-8')   # 답한 뒤 보여 줄 노트 조각과 자리(tools/note_spots.py 가 만든다)
+content = 'var UNITS = [];\n' + figs + '\n' + units_js + '\n' + news + '\n' + spots
 
 # 1) 내용 점검: 중괄호 짝, 정답·오답 개수, 같은 말 겹침
 bad = []
@@ -36,6 +38,15 @@ if bad:
 for f in re.findall(r"note: \['([^']+)'", units_js):
     if not (HERE / 'notes' / f).is_file():
         print('고칠 곳: notes/ 에 없는 파일', f); sys.exit(1)
+
+# 노트 조각: 그림 파일이 notes/cut/ 에 다 있는지, 단원을 고친 뒤 tools/note_spots.py 를 다시 돌렸는지
+import hashlib, json
+sp = json.loads(spots[spots.index('var SPOTS = ') + 12:spots.rindex(';')])
+lost_cut = [c[0] for cs in sp['cut'].values() for c in cs if not (HERE / 'notes' / 'cut' / c[0]).is_file()]
+if lost_cut:
+    print('고칠 곳: notes/cut/ 에 없는 노트 조각', lost_cut[:5], '→ python -I tools/note_spots.py'); sys.exit(1)
+if sp.get('ver') != hashlib.sha1(''.join(u.read_text(encoding='utf-8') for u in units).encode('utf-8')).hexdigest()[:12]:
+    print('알림: 단원 파일이 노트 자리를 만든 뒤에 바뀌었다. 새 문제·바뀐 문장은 노트 자리가 어긋날 수 있다 → python -I tools/note_spots.py 를 돌리고 다시 묶는다.')
 
 # 토막에 적은 그림 이름이 figs.js 에 있는지
 have_figs = set(re.findall(r"^  (\w+):\s*$", figs, flags=re.M))
