@@ -258,6 +258,31 @@ svg{display:block}
 .grade{padding:0 10px 2px;font-size:21px;color:var(--gray);border-bottom:2px solid transparent}
 .grade[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--green)}
 .grades + .units{margin-top:8px}
+/* 전부 풀기 · 시험 범위 맞추기 */
+.mode:nth-child(3){border-radius:var(--sketch)}
+.skiplink{color:var(--blue);border-bottom-color:var(--blue);margin-top:6px;font-size:19px}
+.skipq{display:block;margin-top:6px;font-size:16px;color:var(--faint);border-bottom:1px dashed var(--faint);padding:0 1px}
+.skipq:disabled{border:0;color:var(--gray)}
+.sk-ch{margin-top:14px;padding:10px 12px 6px;background:var(--card);border:1.6px solid var(--ink);border-radius:var(--sketch2);box-shadow:2px 3px 0 rgba(18,23,24,.08)}
+.sk-chh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding-bottom:4px;border-bottom:1.5px solid var(--green)}
+.sk-chh b{font-weight:400;font-size:23px}
+.sk-chh span{color:var(--blue);font-size:18px}
+.sk-chh .plan-x{margin-left:auto}
+.sk-sec{display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-bottom:1px dashed var(--grid)}
+.sk-sec:last-child{border-bottom:0}
+.sk-box,.sk-ln .box{width:22px;height:22px;flex:none;border:1.6px solid var(--ink);border-radius:5px 3px 6px 3px;position:relative;margin-top:3px}
+.sk-box svg,.sk-ln .box svg{position:absolute;left:1px;top:-7px;width:26px;height:26px;color:var(--pen);opacity:0}
+.sk-box[aria-pressed="true"] svg,.sk-ln[aria-pressed="true"] .box svg{opacity:1}
+.sk-box[aria-pressed="mixed"] svg{opacity:.35}
+.sk-sec details{flex:1;min-width:0}
+.sk-sec summary{display:flex;align-items:baseline;gap:8px;cursor:pointer;list-style:none;font-size:20px}
+.sk-sec summary::-webkit-details-marker{display:none}
+.sk-t{flex:1;min-width:0}
+.sk-n{color:var(--faint);font-size:16px;white-space:nowrap}
+.sk-lines{display:flex;flex-direction:column;margin:6px 0 4px}
+.sk-ln{display:flex;align-items:flex-start;gap:8px;text-align:left;padding:5px 0;font-size:18px;line-height:1.45}
+.sk-ln[aria-pressed="false"] .tx{color:var(--faint);text-decoration:line-through}
+html.wide #skip{width:100%;max-width:820px;margin:0 auto}
 /* 범위 고르기 안내 */
 .ask{display:flex;align-items:baseline;gap:8px}
 .ask small{font-size:16px;color:var(--faint)}
@@ -378,10 +403,13 @@ html.wide #result.norev .r-r{display:none}
     <div class="h-r">
     <p class="ask">어디를 볼까요? <small>여러 개 골라도 돼요</small><span class="ask-n" id="askN"></span></p>
     <div class="picks" id="picks"></div>
+    <button class="again skiplink" id="goSkip"></button>
     <div class="modes">
       <button class="mode" id="goCatch"><b>틀린 설명 고르기 <i id="bestCatch"></i></b><span>노트 한 토막에서 틀린 설명을 골라 눌러요.</span></button>
       <button class="mode" id="goSwipe"><b>스피드 OX퀴즈 <i id="bestSwipe"></i></b><span>60초 동안 맞으면 O, 틀리면 X를 골라요.</span><span class="rival" id="rival" hidden></span></button>
+      <button class="mode" id="goAll"><b>전부 풀기 <i id="allInfo"></i></b><span>고른 범위의 모든 문제를 하나씩 O · X로 풀어요. 시간 제한이 없고, 나갔다 와도 이어서 풀어요.</span></button>
     </div>
+    <button class="again" id="allNew" hidden>전부 풀기 처음부터 다시</button>
     <button class="again" id="goWeak" hidden></button>
     <button class="again ranklink" id="goRank" hidden></button>
     <button class="again loglink" id="goLog">내 학습 기록</button>
@@ -454,6 +482,16 @@ html.wide #result.norev .r-r{display:none}
     <button class="again" id="lgClear" hidden>기록 지우기</button>
   </section>
 
+  <section class="scr" id="skip" hidden>
+    <div class="bar"><button class="back" data-home>← 처음으로</button><span class="mid"></span><span class="num"></span></div>
+    <p class="res-h"><span class="hl-g">시험 범위 맞추기</span></p>
+    <p class="lg-sub" id="skSub"></p>
+    <p class="lg-help">우리 학교 시험 범위에 없는 토막은 체크를 풀어요. 토막 이름을 누르면 문장을 하나씩 뺄 수도 있어요. 뺀 문제는 틀린 설명 고르기 · OX퀴즈 · 전부 풀기 · N일컷에 나오지 않아요.</p>
+    <div id="skList"></div>
+    <p class="lg-note">뺀 문제는 이 기기의 이 브라우저에만 저장돼요. 문제를 뺀 범위에서 푼 스피드 OX퀴즈 점수는 랭킹에 올라가지 않아요.</p>
+    <button class="again" id="skReset" hidden></button>
+  </section>
+
   <section class="scr" id="rank" hidden>
     <div class="bar"><button class="back" data-home>← 처음으로</button><span class="mid"></span><span class="num"></span></div>
     <p class="res-h"><span class="hl-g">이번 주 랭킹</span></p>
@@ -502,7 +540,7 @@ html.wide #result.norev .r-r{display:none}
     u.chapters.forEach(function (ch) {
       CHNAME[ch.id] = ch.name;
       ch.secs.forEach(function (sec, si) {
-        var s = { unit: u.id, ch: ch.id, t: sec.t, ref: sec.ref || '', fig: sec.fig || '', lines: [] };
+        var s = { key: ch.id + '.' + si, unit: u.id, ch: ch.id, t: sec.t, ref: sec.ref || '', fig: sec.fig || '', lines: [] };
         sec.lines.forEach(function (ln, li) {
           if (!ln) return;   /* 뺀 줄의 자리(null). 번호만 차지한다 */
           var text = Array.isArray(ln) ? ln[0] : ln, why = Array.isArray(ln) ? (ln[1] || '') : '';
@@ -536,6 +574,8 @@ html.wide #result.norev .r-r{display:none}
   /* 랭킹 서버는 중단원 하나 또는 단원 전체만 받는다(여러 개 고른 범위는 최고 기록만 이 기기에 남긴다) */
   var ranked = function (k) { return String(k).indexOf('+') < 0; };
   var LINE_BY_ID = {}; LINES.forEach(function (l) { LINE_BY_ID[l.id] = l; });
+  /* 시험 범위 맞추기: S.skip[줄 id] = 1 이면 그 문제는 틀린 설명 고르기 · OX퀴즈 · 전부 풀기 · N일컷 어디에도 나오지 않는다(이 기기에만). */
+  var live = function (l) { return !S.skip[l.id]; };
 
   /* 줄 그리기: wrong=0 맞는 줄 / wrong>0 틀린 말로 바꾼 줄 / fixed 빨간 펜으로 고친 줄 / hl 정답에 형광펜 */
   function lineHTML(o, wrong, fixed, hl) {
@@ -567,6 +607,7 @@ html.wide #result.norev .r-r{display:none}
   if (!S.best || typeof S.best !== 'object') S.best = {};
   if (!S.weak || typeof S.weak !== 'object') S.weak = {};
   if (!S.plan || typeof S.plan !== 'object') S.plan = {};
+  if (!S.skip || typeof S.skip !== 'object') S.skip = {};
   var save = function () { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
   /* ── 주소로 범위 바로 열기 ── ?u=단원 id&c=중단원 id(또는 all, 여러 개는 c1,c3). 애니메이션 단권화 총정리본(옛 이름 움직이는 개념, moving-concepts)에서 카드를 보고 넘어올 때 쓴다.
@@ -623,7 +664,7 @@ html.wide #result.norev .r-r{display:none}
   /* ── 화면 바꾸기 ── */
   var G = null;
   function show(id) {
-    ['home', 'catch', 'swipe', 'result', 'rank', 'log'].forEach(function (x) { $('#' + x).hidden = x !== id; });
+    ['home', 'catch', 'swipe', 'result', 'rank', 'log', 'skip'].forEach(function (x) { $('#' + x).hidden = x !== id; });
     cheerShow(id);
     window.scrollTo(0, 0);
   }
@@ -646,16 +687,19 @@ html.wide #result.norev .r-r{display:none}
     }).join('');
     var cur = S.ch === 'all' ? [] : chList(S.ch);
     $('#picks').innerHTML = chaps().map(function (c) {
-      var n = LINES.filter(inCh(c.id)).length, on = c.id === 'all' ? S.ch === 'all' : cur.indexOf(c.id) >= 0;
+      var n = LINES.filter(inCh(c.id)).filter(live).length, on = c.id === 'all' ? S.ch === 'all' : cur.indexOf(c.id) >= 0;
       return '<button class="pick" data-ch="' + c.id + '" aria-pressed="' + on + '"><span class="box">' + ICON.check + '</span><span class="pk-t">' + esc(c.name) + '</span><span class="pk-n">' + n + '문제</span></button>';
     }).join('');
-    $('#askN').textContent = cur.length > 1 ? '고른 범위 ' + LINES.filter(inCh(S.ch)).length + '문제' : '';
-    var nw = Object.keys(S.weak).filter(function (id) { return LINE_BY_ID[id]; }).length;
+    $('#askN').textContent = cur.length > 1 ? '고른 범위 ' + LINES.filter(inCh(S.ch)).filter(live).length + '문제' : '';
+    var nw = Object.keys(S.weak).filter(function (id) { return LINE_BY_ID[id] && !S.skip[id]; }).length;
     $('#goLog').textContent = '내 학습 기록' + (nw ? ' · 다시 볼 설명 ' + nw + '개' : '');
     var bc = S.best[scopeKey() + '.catch'], bs = S.best[scopeKey() + '.swipe'];
     $('#bestCatch').textContent = bc ? '최고 ' + bc.found + '/' + bc.total : '';
     $('#bestSwipe').textContent = bs ? '최고 ' + bs.score + '문제' : '';
-    var w = LINES.filter(inCh(S.ch)).filter(function (l) { return S.weak[l.id]; }).length, b = $('#goWeak');
+    var ar = allRunHere(); $('#allInfo').textContent = ar ? '이어 풀기 ' + ar.pos + ' / ' + ar.ids.length : ''; $('#allNew').hidden = !ar;
+    var sk = LINES.filter(function (l) { return l.sec.unit === S.unit && !live(l); }).length;
+    $('#goSkip').textContent = sk ? '시험 범위 맞추기 · 뺀 문제 ' + sk + '개' : '우리 학교 시험 범위에 없는 문제 빼기';
+    var w = LINES.filter(inCh(S.ch)).filter(function (l) { return S.weak[l.id] && live(l); }).length, b = $('#goWeak');
     b.hidden = !w; b.textContent = '헷갈린 설명 ' + w + '개만 다시 보기';
     $('#snd').textContent = S.sound ? '소리 켜짐' : '소리 꺼짐';
     /* 이 단원의 손글씨 단권화(문제를 뽑은 노트) PDF. 공개 주소의 notes/ 에 둔다. */
@@ -698,15 +742,18 @@ html.wide #result.norev .r-r{display:none}
   $('#goCatch').addEventListener('click', function () { startCatch(false); });
   $('#goWeak').addEventListener('click', function () { startCatch(true); });
   $('#goSwipe').addEventListener('click', startSwipe);
+  $('#goAll').addEventListener('click', function () { startAll(false); });
+  $('#allNew').addEventListener('click', function () { startAll(true); });
+  $('#goSkip').addEventListener('click', function () { renderSkip(); show('skip'); });
 
   /* ── 틀린 설명 고르기 ── */
   function buildCatch(chId, weakOnly) {
     var isWeak = function (l) { return !!S.weak[l.id]; };
-    var secs = shuffle(SECS.filter(inCh(chId)).filter(function (s) { return s.lines.some(function (l) { return l.alts && (!weakOnly || isWeak(l)); }); }));
+    var secs = shuffle(SECS.filter(inCh(chId)).filter(function (s) { return s.lines.some(function (l) { return l.alts && live(l) && (!weakOnly || isWeak(l)); }); }));
     var pages = [], used = {};
     /* 토막이 5개보다 적은 중단원은, 아직 안 나온 줄이 3개 넘게 남은 토막을 한 번 더 낸다. */
     for (var k = 0; pages.length < 5 && k < secs.length * 2; k++) {
-      var s = secs[k % secs.length], cand = shuffle(s.lines.filter(function (l) { return l.alts; }));
+      var s = secs[k % secs.length], cand = shuffle(s.lines.filter(function (l) { return l.alts && live(l); }));
       var fresh = cand.filter(function (l) { return !used[l.id]; }).length;
       if (k >= secs.length && (weakOnly || fresh < 3)) continue;
       cand.sort(function (a, b) { return (weakOnly ? isWeak(b) - isWeak(a) : 0) || (!!used[a.id] - !!used[b.id]); });
@@ -812,9 +859,9 @@ html.wide #result.norev .r-r{display:none}
   function settle(g) { var now = Date.now(); if (!g.paused) g.left -= now - g.last; g.last = now; }
   function pause(g, v) { settle(g); g.paused = v; }
   function startSwipe() {
-    var pool = shuffle(LINES.filter(inCh(S.ch)));
-    if (!pool.length) return;
-    G = { mode: 'swipe', ch: S.ch, key: scopeKey(), duel: DUEL && DUEL.board === scopeKey() ? DUEL : null, missRun: 0, pool: pool, i: 0, score: 0, n: 0, combo: 0, maxCombo: 0, left: DUR, last: Date.now(), paused: false, review: [], card: null, over: false };
+    var pool = shuffle(LINES.filter(inCh(S.ch)).filter(live));
+    if (!pool.length) { toast('고른 범위의 문제를 모두 뺐어요.'); return; }
+    G = { mode: 'swipe', ch: S.ch, key: scopeKey(), trim: LINES.filter(inCh(S.ch)).some(function (l) { return !live(l); }), duel: DUEL && DUEL.board === scopeKey() ? DUEL : null, missRun: 0, pool: pool, i: 0, score: 0, n: 0, combo: 0, maxCombo: 0, left: DUR, last: Date.now(), paused: false, review: [], card: null, over: false };
     ac(); show('swipe'); $('#sStamp').hidden = true; hit(['play:swipe']);
     $('#sChap').textContent = chName(S.ch); $('#sHint').hidden = false;
     nextCard(); hud();
@@ -826,6 +873,12 @@ html.wide #result.norev .r-r{display:none}
     }, 100);
   }
   function hud() {
+    if (G.all) {   /* 전부 풀기: 시간 막대 자리에 푼 만큼 */
+      var N = G.pool.length;
+      $('#sBar').style.transform = 'scaleX(' + (N ? G.i / N : 0) + ')'; $('#sSec').textContent = G.i + ' / ' + N;
+      $('#sTime').classList.remove('low'); $('#sScore').textContent = G.score + '문제';
+      return;
+    }
     var left = Math.max(0, G.left);
     $('#sBar').style.transform = 'scaleX(' + (left / DUR) + ')';
     $('#sSec').textContent = Math.ceil(left / 1000) + '초';
@@ -834,7 +887,7 @@ html.wide #result.norev .r-r{display:none}
   }
   function setWait(w) { $('#ox').hidden = w; $('#oxGo').hidden = !w; }
   function nextCard() {
-    if (G.i >= G.pool.length) { shuffle(G.pool); G.i = 0; }
+    if (G.i >= G.pool.length) { if (G.all) return endAll(); shuffle(G.pool); G.i = 0; }
     var line = G.pool[G.i++], wrong = Math.random() < 0.5 ? 1 + rand(line.alts.length - 1) : 0;
     G.card = { line: line, wrong: wrong, done: false, said: 0 };
     card.className = 'card' + (figHTML(line.sec) ? ' hasfig' : ''); card.style.cssText = '';
@@ -844,6 +897,7 @@ html.wide #result.norev .r-r{display:none}
       '<span class="st st-o">맞아요</span><span class="st st-x">틀려요</span>';
     void card.offsetWidth; card.classList.add('in'); figAuto(card);
     setWait(false);
+    if (G.all) hud();   /* 전부 풀기: 새 카드가 나올 때 몇 번째인지 바로 바꾼다 */
   }
   function showFix(c, msg) {
     $('.tx', card).innerHTML = c.wrong ? lineHTML(c.line, c.wrong, true) : lineHTML(c.line, 0, false, true);
@@ -881,11 +935,13 @@ html.wide #result.norev .r-r{display:none}
       G.combo = 0; S.weak[c.line.id] = 1; G.review.push({ line: c.line, wrong: c.wrong });
       sfx.bad(); buzz([20, 40, 20]);
       pause(G, true); card.classList.add('bad', 'shake'); showFix(c, c.wrong ? '틀린 문장이었어요.' : '맞는 문장이에요.');
+      $('.fb', card).insertAdjacentHTML('beforeend', '<button class="skipq" data-skip="' + c.line.id + '">시험 범위가 아니면 빼기</button>');
       if (c.wrong) sfx.scratch();
       setWait(true);
     }
     cb.textContent = G.combo >= 2 ? G.combo + '연속' : '';
     cb.classList.remove('pop'); void cb.offsetWidth; if (G.combo >= 2) cb.classList.add('pop');
+    if (G.all) allSave(c, ok);
     hud();
   }
   function cont() { var c = G && G.mode === 'swipe' ? G.card : null; if (!c || !c.done || $('#oxGo').hidden) return; setWait(false); $('#ox').hidden = true; fly(c.said); }
@@ -895,21 +951,62 @@ html.wide #result.norev .r-r{display:none}
     var key = G.key + '.swipe', b = S.best[key], isBest = false;
     if (!b || G.score > b.score) { S.best[key] = { score: G.score, combo: G.maxCombo }; isBest = !!b; }
     save();
-    var acc = G.n ? G.score / G.n : 0, bd = G.key, sc = G.score, cb = G.maxCombo;
+    var acc = G.n ? G.score / G.n : 0, trim = !!G.trim, bd = G.key, sc = G.score, cb = G.maxCombo;
     showResult({
       mode: '스피드 OX퀴즈', big: String(G.score), bigL: '맞힌 문제', isBest: isBest,
-      stat: '최고 ' + G.maxCombo + '연속 · 정답률 ' + Math.round(acc * 100) + '%',
+      stat: '최고 ' + G.maxCombo + '연속 · 정답률 ' + Math.round(acc * 100) + '%' + (trim ? ' · 뺀 문제가 있어 랭킹 제외' : ''),
       say: !G.n ? '한 장도 안 넘겼구만.' : acc === 1 ? '하나도 안 틀렸군, 자네.' : acc >= 0.9 ? '거의 안 틀렸구만.' : acc >= 0.7 ? '헷갈린 것만 다시 보게.' : '천천히 읽고 넘기게.',
-      review: G.review, again: startSwipe, score: G.score, board: ranked(G.key) ? G.key : null, duel: G.duel,
+      review: G.review, again: startSwipe, score: G.score, board: ranked(G.key) && !trim ? G.key : null, duel: G.duel,
       rival: { unit: u0, beat: rivalsOf(u0).filter(function (r) { return G.score > r[1] && prevBest <= r[1]; }) }
     });
     var R = LAST;
-    if (ranked(bd)) submitScore(bd, sc, cb).then(function (d) {
+    if (ranked(bd) && !trim) submitScore(bd, sc, cb).then(function (d) {
       if (LAST !== R) return;
       if (d.me) R.rank = d.me.rank;
       paintRank($('#rRank'), bd, d, '<p class="rev-h"><span class="hl-g">이번 주 랭킹</span></p>'); $('#rRank').hidden = false;
     }).catch(function () {});
   }
+  /* ── 전부 풀기 ── 고른 범위의 모든 문제(뺀 문제 빼고)를 노트 차례대로 한 번씩 O · X로. 시간 제한과 랭킹이 없다.
+     푼 자리는 S.allrun 에 남겨 다음에 이어 푼다(이 기기에 한 판만, 범위가 같을 때). */
+  function allRunHere() { var r = S.allrun; return r && r.u === S.unit && r.ch === S.ch && Array.isArray(r.ids) && r.pos < r.ids.length ? r : null; }
+  function startAll(fresh) {
+    var r = fresh ? null : allRunHere(), pool, i = 0;
+    if (r) {
+      var done = {}; r.ids.slice(0, r.pos).forEach(function (id) { done[id] = 1; });
+      pool = r.ids.map(function (id) { return LINE_BY_ID[id]; }).filter(function (l) { return l && live(l); });
+      i = pool.filter(function (l) { return done[l.id]; }).length;
+    } else pool = LINES.filter(inCh(S.ch)).filter(live);
+    if (!pool.length) { toast('고른 범위의 문제를 모두 뺐어요.'); return; }
+    if (!r) { r = S.allrun = { u: S.unit, ch: S.ch, ids: pool.map(function (l) { return l.id; }), pos: 0, score: 0, n: 0, w: [] }; save(); }
+    var review = (r.w || []).map(function (x) { var l = LINE_BY_ID[x[0]]; return l ? { line: l, wrong: x[1] } : null; }).filter(Boolean);
+    G = { mode: 'swipe', all: true, ch: S.ch, key: scopeKey(), duel: null, missRun: 0, pool: pool, i: i, score: r.score || 0, n: r.n || 0, combo: 0, maxCombo: 0,
+      left: Infinity, last: Date.now(), paused: false, review: review, card: null, over: false };
+    ac(); show('swipe'); $('#sStamp').hidden = true; $('#sCombo').textContent = '';
+    $('#sChap').textContent = chName(S.ch) + ' · 전부 풀기'; $('#sHint').hidden = i > 0;
+    nextCard(); hud();
+  }
+  function allSave(c, ok) {
+    var r = S.allrun; if (!r || !Array.isArray(r.ids)) return;
+    var k = r.ids.indexOf(c.line.id); if (k >= 0) r.pos = Math.max(r.pos, k + 1);
+    r.score = G.score; r.n = G.n; if (!ok) r.w.push([c.line.id, c.wrong || 0]);
+    save();
+  }
+  function endAll() {
+    if (!G || G.over) return; G.over = true;
+    var N = G.pool.length, acc = G.n ? G.score / G.n : 0;
+    S.allrun = null; save();
+    showResult({
+      mode: '전부 풀기', big: G.score + ' / ' + N, bigL: '맞힌 문제', stat: '틀린 문제 ' + (G.n - G.score) + '개 · 정답률 ' + Math.round(acc * 100) + '%',
+      say: acc === 1 ? '하나도 안 틀렸군, 자네.' : acc >= 0.9 ? '거의 다 알고 있구만.' : acc >= 0.7 ? '틀린 것만 다시 보게.' : '노트를 한 번 더 읽고 오게.',
+      review: G.review, again: function () { startAll(true); }, board: null
+    });
+  }
+  /* 문제 하나 빼기(카드 · 학습 기록에서) */
+  function skipLine(id) { S.skip[id] = 1; delete S.weak[id]; save(); }
+  card.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-skip]'); if (!b || b.disabled) return;
+    e.stopPropagation(); skipLine(b.dataset.skip); b.disabled = true; b.textContent = '뺐어요. 처음 화면 「시험 범위 맞추기」에서 되돌릴 수 있어요.';
+  });
   $('#sayO').addEventListener('click', function () { answer(true); });
   $('#sayX').addEventListener('click', function () { answer(false); });
   $('#sGo').addEventListener('click', cont);
@@ -984,9 +1081,10 @@ html.wide #result.norev .r-r{display:none}
     }
     return 0;
   }
-  var itemHTML = function (l, wrong) { return '<p>' + (wrong && l.alts[wrong] ? lineHTML(l, wrong, true) : lineHTML(l, 0, false, true)) + whyHTML(l) + '</p>'; };
+  var itemHTML = function (l, wrong, canSkip) { return '<p>' + (wrong && l.alts[wrong] ? lineHTML(l, wrong, true) : lineHTML(l, 0, false, true)) + whyHTML(l) +
+    (canSkip ? '<button class="skipq" data-skip="' + l.id + '">시험 범위가 아니면 빼기</button>' : '') + '</p>'; };
   function renderLog() {
-    var weak = Object.keys(S.weak).map(function (id) { return LINE_BY_ID[id]; }).filter(Boolean);
+    var weak = Object.keys(S.weak).map(function (id) { return LINE_BY_ID[id]; }).filter(function (l) { return l && live(l); });
     var log = S.log.slice().reverse();
     $('#lgSub').textContent = log.length ? '이 기기에 ' + log.length + '판의 기록이 있어요.' : '아직 기록이 없어요. 한 판을 마치면 여기에 남아요.';
     var h = '';
@@ -994,7 +1092,7 @@ html.wide #result.norev .r-r{display:none}
       var mine = weak.filter(function (l) { return l.sec.unit === u.id; });
       if (!mine.length) return;
       h += '<div class="lg-u"><div class="lg-uh"><b>' + esc(u.name) + '</b><span>' + mine.length + '개</span><button class="btn pri" data-relearn="' + u.id + '">다시 풀기</button></div>' +
-        '<div class="rev">' + mine.map(function (l) { return itemHTML(l, lastWrong(l.id)); }).join('') + '</div></div>';
+        '<div class="rev">' + mine.map(function (l) { return itemHTML(l, lastWrong(l.id), true); }).join('') + '</div></div>';
     });
     $('#lgWeak').innerHTML = h || '<p class="lg-empty">지금은 다시 볼 설명이 없어요.</p>';
     $('#lgHist').innerHTML = !log.length ? '<p class="lg-empty">아직 기록이 없어요.</p>' : log.map(function (r) {
@@ -1007,15 +1105,59 @@ html.wide #result.norev .r-r{display:none}
   }
   $('#goLog').addEventListener('click', function () {
     renderLog(); show('log');
-    var nw = Object.keys(S.weak).filter(function (id) { return LINE_BY_ID[id]; }).length;
+    var nw = Object.keys(S.weak).filter(function (id) { return LINE_BY_ID[id] && !S.skip[id]; }).length;
     setTimeout(function () { if (!$('#log').hidden) cheerSay(nw ? 'logSome' : 'logEmpty'); }, 500);
   });
   $('#log').addEventListener('click', function (e) {
     var b = e.target.closest('[data-relearn]');
     if (b) { S.unit = b.dataset.relearn; S.ch = 'all'; save(); startCatch(true); return; }
+    var sq = e.target.closest('[data-skip]');
+    if (sq) { skipLine(sq.dataset.skip); renderLog(); toast('뺐어요. 처음 화면 「시험 범위 맞추기」에서 되돌릴 수 있어요.'); return; }
     var c = e.target.closest('#lgClear'); if (!c) return;
     if (!c.dataset.arm) { c.dataset.arm = '1'; c.textContent = '한 번 더 누르면 기록과 다시 볼 설명이 모두 지워져요'; return; }
     S.log = []; S.weak = {}; save(); renderLog(); toast('이 기기의 학습 기록을 지웠어요.');
+  });
+
+  /* ── 시험 범위 맞추기 ── 지금 단원의 파트 · 토막 · 문장마다 넣기/빼기. 체크가 있으면 시험 범위(문제가 나옴). */
+  var qsOf = function (s) { return s.lines.filter(function (l) { return l.alts; }); };
+  function renderSkip() {
+    var open = {}; document.querySelectorAll('#skList details[open]').forEach(function (d) { open[d.parentNode.dataset.sec] = 1; });
+    var u = unit(), h = '', tot = 0, off = 0;
+    u.chapters.forEach(function (c) {
+      var secs = SECS.filter(function (s) { return s.ch === c.id && qsOf(s).length; }), n = 0, k = 0;
+      secs.forEach(function (s) { var q = qsOf(s); n += q.length; k += q.filter(live).length; });
+      tot += n; off += n - k;
+      h += '<div class="sk-ch"><div class="sk-chh"><b>' + esc(c.name) + '</b><span>' + k + ' / ' + n + '문제</span><button class="plan-x" data-skch="' + c.id + '">' + (k ? '이 파트 모두 빼기' : '이 파트 되돌리기') + '</button></div>' +
+        secs.map(function (s) {
+          var q = qsOf(s), on = q.filter(live).length, st = on === q.length ? 'true' : on ? 'mixed' : 'false';
+          return '<div class="sk-sec" data-sec="' + s.key + '"><button class="sk-box" data-sksec="' + s.key + '" aria-pressed="' + st + '" aria-label="' + esc(s.t) + ' 넣기 · 빼기">' + ICON.check + '</button>' +
+            '<details' + (open[s.key] ? ' open' : '') + '><summary><span class="sk-t">' + esc(s.t) + '</span><span class="sk-n">' + on + ' / ' + q.length + '</span></summary><div class="sk-lines">' +
+            q.map(function (l) { return '<button class="sk-ln" data-skln="' + l.id + '" aria-pressed="' + live(l) + '"><span class="box">' + ICON.check + '</span><span class="tx">' + lineHTML(l, 0, false, true) + '</span></button>'; }).join('') +
+            '</div></details></div>';
+        }).join('') + '</div>';
+    });
+    $('#skSub').textContent = u.name + ' · ' + (off ? '뺀 문제 ' + off + '개, 남은 문제 ' + (tot - off) + '개' : '뺀 문제 없음, ' + tot + '문제');
+    $('#skList').innerHTML = h;
+    var r = $('#skReset'); r.hidden = !off; r.dataset.arm = ''; r.textContent = '이 단원의 뺀 문제 모두 되돌리기';
+  }
+  function setSkip(lines, out) {   /* out = true 면 빼고, false 면 되돌린다 */
+    lines.forEach(function (l) { if (out) { S.skip[l.id] = 1; delete S.weak[l.id]; } else delete S.skip[l.id]; });
+    save(); renderSkip();
+  }
+  $('#skip').addEventListener('click', function (e) {
+    var b, q = [];
+    if ((b = e.target.closest('[data-sksec]'))) {   /* 토막: 하나라도 남아 있으면 모두 빼고, 다 빠져 있으면 모두 되돌린다 */
+      SECS.forEach(function (s) { if (s.key === b.dataset.sksec) q = qsOf(s); });
+      setSkip(q, q.some(live));
+    } else if ((b = e.target.closest('[data-skln]'))) {
+      var l = LINE_BY_ID[b.dataset.skln]; if (l) setSkip([l], live(l));
+    } else if ((b = e.target.closest('[data-skch]'))) {
+      SECS.forEach(function (s) { if (s.ch === b.dataset.skch) q = q.concat(qsOf(s)); });
+      setSkip(q, q.some(live));
+    } else if ((b = e.target.closest('#skReset'))) {
+      if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = '한 번 더 누르면 이 단원의 뺀 문제를 모두 되돌려요'; return; }
+      setSkip(LINES.filter(function (x) { return x.sec.unit === S.unit; }), false); toast('이 단원의 뺀 문제를 모두 되돌렸어요.');
+    }
   });
 
   /* ── 결과 카드(1080×1350) ── */
@@ -1268,7 +1410,7 @@ html.wide #result.norev .r-r{display:none}
 
   /* ── N일컷 ── 단원의 토막을 차례대로 N일 치로 나누고, 하루 분량을 「틀린 설명 고르기」로 한 줄도 빠짐없이 푼다. */
   var today = function () { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
-  var cnt = function (s) { return s.lines.filter(function (l) { return l.alts; }).length; };
+  var cnt = function (s) { return s.lines.filter(function (l) { return l.alts && live(l); }).length; };
   function planDays(uid, n) {
     var secs = SECS.filter(function (s) { return s.unit === uid && cnt(s); }), total = secs.reduce(function (a, s) { return a + cnt(s); }, 0);
     var days = [], cur = [], cum = 0, k = 1;
@@ -1288,7 +1430,7 @@ html.wide #result.norev .r-r{display:none}
   function buildPlanPages(secs) {
     var pages = [];
     secs.forEach(function (s) {
-      var slot = s.lines.filter(function (l) { return l.alts; }), np = Math.ceil(slot.length / 5), size = Math.ceil(slot.length / np);
+      var slot = s.lines.filter(function (l) { return l.alts && live(l); }), np = Math.ceil(slot.length / 5), size = Math.ceil(slot.length / np);
       for (var i = 0; i < slot.length; i += size) {
         var part = slot.slice(i, i + size), wrongs = shuffle(part.slice()).slice(0, part.length >= 4 ? 2 : 1);
         pages.push({ sec: s, done: false, rows: part.map(function (l) {
@@ -1314,7 +1456,7 @@ html.wide #result.norev .r-r{display:none}
     if (!secs.length) return;
     var nWeak = function (s) { return s.lines.filter(isWeak).length; };
     var pages = shuffle(secs).sort(function (a, b) { return nWeak(b) - nWeak(a); }).slice(0, 5).map(function (s) {
-      var cand = shuffle(s.lines.filter(function (l) { return l.alts; })).sort(function (a, b) { return isWeak(b) - isWeak(a); }).slice(0, 5);
+      var cand = shuffle(s.lines.filter(function (l) { return l.alts && live(l); })).sort(function (a, b) { return isWeak(b) - isWeak(a); }).slice(0, 5);
       var wk = cand.filter(isWeak), wrongs = (wk.length ? wk : cand).slice(0, cand.length >= 4 ? 2 : 1);
       return { sec: s, done: false, rows: s.lines.filter(function (l) { return cand.indexOf(l) >= 0; }).map(function (l) {
         return { line: l, wrong: wrongs.indexOf(l) >= 0 ? 1 + rand(l.alts.length - 1) : 0, state: '' };
@@ -1369,7 +1511,7 @@ html.wide #result.norev .r-r{display:none}
     var k = e.key, stop = function () { e.preventDefault(); };
     if (!$('#news').hidden) { if (k === 'Enter' || k === 'Escape' || k === ' ') { stop(); $('#news').hidden = true; } return; }
     if (!$('#sheet').hidden) { if (k === 'Escape') { stop(); $('#sheet').hidden = true; } return; }
-    if (!$('#log').hidden) { if (k === 'Escape') { stop(); goHome(); } return; }
+    if (!$('#log').hidden || !$('#skip').hidden) { if (k === 'Escape') { stop(); goHome(); } return; }
     if (G && G.mode === 'swipe') {
       if (k === 'ArrowLeft' || /^[xXㅌ]$/.test(k)) { stop(); answer(false); }
       else if (k === 'ArrowRight' || /^[oOㅐ]$/.test(k)) { stop(); answer(true); }
@@ -1464,7 +1606,7 @@ html.wide #result.norev .r-r{display:none}
     var d = new Date(), streak = 0;
     if (!days[today]) d.setDate(d.getDate() - 1);
     while (days[dayKey(d.getTime())]) { streak++; d.setDate(d.getDate() - 1); }
-    var w = Object.keys(S.weak).filter(function (id) { return LINE_BY_ID[id]; }).length;
+    var w = Object.keys(S.weak).filter(function (id) { return LINE_BY_ID[id] && !S.skip[id]; }).length;
     if (!S.log.length && !w) return cheerSay('hi');
     if (streak >= 2) return cheerSay(days[today] ? 'streak' : 'streakY', { d: streak });
     if (days[today]) return cheerSay('today', { n: days[today] });
