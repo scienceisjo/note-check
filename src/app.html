@@ -287,6 +287,9 @@ svg{display:block}
 .sk-ln{display:flex;align-items:flex-start;gap:8px;text-align:left;padding:5px 0;font-size:18px;line-height:1.45}
 .sk-ln[aria-pressed="false"] .tx{color:var(--faint);text-decoration:line-through}
 html.wide #skip{width:100%;max-width:820px;margin:0 auto}
+.sk-start{margin-top:10px;padding:10px 12px;font-size:19px;line-height:1.5;background:var(--card);border:1.6px solid var(--pen);border-radius:var(--sketch2)}
+.sk-go{position:sticky;bottom:0;margin-top:14px;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(rgba(255,254,252,0),var(--paper) 35%)}
+.sk-go .btn{width:100%;font-size:24px;padding:10px 14px 12px}
 /* 범위 고르기 안내 */
 .ask{display:flex;align-items:baseline;gap:8px}
 .ask small{font-size:16px;color:var(--faint)}
@@ -536,10 +539,12 @@ html.wide #result.norev .r-r{display:none}
     <div class="bar"><button class="back" data-home>← 처음으로</button><span class="mid"></span><span class="num"></span></div>
     <p class="res-h"><span class="hl-g">시험 범위 맞추기</span></p>
     <p class="lg-sub" id="skSub"></p>
+    <p class="sk-start" id="skStart" hidden>시작하기 전에 한 번만 맞춰요. 우리 학교 시험 범위가 아닌 곳은 체크를 풀고, 모두 시험 범위라면 그대로 아래 「이 범위로 시작하기」를 누르세요.</p>
     <p class="lg-help">우리 학교 시험 범위에 없는 토막은 체크를 풀어요. 토막 이름을 누르면 문장을 하나씩 뺄 수도 있어요. 뺀 문제는 틀린 설명 고르기 · OX퀴즈 · 전부 풀기 · N일컷에 나오지 않아요.</p>
     <div id="skList"></div>
     <p class="lg-note">뺀 문제는 이 기기의 이 브라우저에만 저장돼요. 문제를 뺀 범위에서 푼 스피드 OX퀴즈 점수는 랭킹에 올라가지 않아요.</p>
     <button class="again" id="skReset" hidden></button>
+    <div class="sk-go"><button class="btn pri" id="skGo">다 맞췄어요</button></div>
   </section>
 
   <section class="scr" id="prog" hidden>
@@ -670,6 +675,9 @@ html.wide #result.norev .r-r{display:none}
   if (!S.weak || typeof S.weak !== 'object') S.weak = {};
   if (!S.plan || typeof S.plan !== 'object') S.plan = {};
   if (!S.skip || typeof S.skip !== 'object') S.skip = {};
+  /* S.rangeOk[단원 id] = 1: 그 단원에서 처음 놀이를 시작할 때 시험 범위를 한 번 맞췄다. 이미 문제를 빼 둔 단원은 맞춘 것으로 본다. */
+  if (!S.rangeOk || typeof S.rangeOk !== 'object') S.rangeOk = {};
+  Object.keys(S.skip).forEach(function (id) { var l = LINE_BY_ID[id]; if (l) S.rangeOk[l.sec.unit] = 1; });
   /* 학습 점검표(2026-12-02): S.tried[줄 id] = 1 은 한 번이라도 푼 문제(S.seen 은 방문 세기의 날짜라 이름을 달리했다), S.self[토막 key] = 날짜 는 학생이 「설명 가능」에 체크한 날.
      S.tried 가 없던 기기는 지난 기록(틀린 줄 · 다시 볼 설명 · 전부 풀기에서 지난 자리)으로 채워 둔다. */
   if (!S.self || typeof S.self !== 'object') S.self = {};
@@ -740,6 +748,7 @@ html.wide #result.norev .r-r{display:none}
     window.scrollTo(0, 0);
   }
   function goHome() {
+    pendingStart = null;
     if (G && G.timer) clearInterval(G.timer);
     G = null; save(); renderHome(); show('home');
   }
@@ -810,12 +819,12 @@ html.wide #result.norev .r-r{display:none}
   });
   $('#snd').addEventListener('click', function () { S.sound = !S.sound; save(); renderHome(); if (S.sound) sfx.good(0); });
   $('#getNote').addEventListener('click', function () { hit(['dl:' + S.unit]); });
-  $('#goCatch').addEventListener('click', function () { startCatch(false); });
-  $('#goWeak').addEventListener('click', function () { startCatch(true); });
-  $('#goSwipe').addEventListener('click', startSwipe);
-  $('#goAll').addEventListener('click', function () { startAll(false); });
-  $('#allNew').addEventListener('click', function () { startAll(true); });
-  $('#goSkip').addEventListener('click', function () { renderSkip(); show('skip'); });
+  $('#goCatch').addEventListener('click', function () { beforeStart(function () { startCatch(false); }); });
+  $('#goWeak').addEventListener('click', function () { beforeStart(function () { startCatch(true); }); });
+  $('#goSwipe').addEventListener('click', function () { beforeStart(startSwipe); });
+  $('#goAll').addEventListener('click', function () { beforeStart(function () { startAll(false); }); });
+  $('#allNew').addEventListener('click', function () { beforeStart(function () { startAll(true); }); });
+  $('#goSkip').addEventListener('click', function () { pendingStart = null; renderSkip(); show('skip'); });
 
   /* ── 틀린 설명 고르기 ── */
   function buildCatch(chId, weakOnly) {
@@ -1183,7 +1192,7 @@ html.wide #result.norev .r-r{display:none}
   });
   $('#log').addEventListener('click', function (e) {
     var b = e.target.closest('[data-relearn]');
-    if (b) { S.unit = b.dataset.relearn; S.ch = 'all'; save(); startCatch(true); return; }
+    if (b) { S.unit = b.dataset.relearn; S.ch = 'all'; save(); beforeStart(function () { startCatch(true); }); return; }
     var sq = e.target.closest('[data-skip]');
     if (sq) { skipLine(sq.dataset.skip); renderLog(); toast('뺐어요. 처음 화면 「시험 범위 맞추기」에서 되돌릴 수 있어요.'); return; }
     var c = e.target.closest('#lgClear'); if (!c) return;
@@ -1212,6 +1221,13 @@ html.wide #result.norev .r-r{display:none}
     $('#skSub').textContent = u.name + ' · ' + (off ? '뺀 문제 ' + off + '개, 남은 문제 ' + (tot - off) + '개' : '뺀 문제 없음, ' + tot + '문제');
     $('#skList').innerHTML = h;
     var r = $('#skReset'); r.hidden = !off; r.dataset.arm = ''; r.textContent = '이 단원의 뺀 문제 모두 되돌리기';
+    $('#skStart').hidden = !pendingStart; $('#skGo').textContent = pendingStart ? '이 범위로 시작하기' : '다 맞췄어요';
+  }
+  /* 시험 범위 먼저: 단원에서 처음 놀이를 시작하면 이 화면을 먼저 열고, 「이 범위로 시작하기」를 누르면 고른 놀이를 이어서 시작한다. */
+  var pendingStart = null;
+  function beforeStart(fn) {
+    if (S.rangeOk[S.unit]) return fn();
+    pendingStart = fn; renderSkip(); show('skip');
   }
   function setSkip(lines, out) {   /* out = true 면 빼고, false 면 되돌린다 */
     lines.forEach(function (l) { if (out) { S.skip[l.id] = 1; delete S.weak[l.id]; } else delete S.skip[l.id]; });
@@ -1219,6 +1235,12 @@ html.wide #result.norev .r-r{display:none}
   }
   $('#skip').addEventListener('click', function (e) {
     var b, q = [];
+    if (e.target.closest('#skGo')) {
+      S.rangeOk[S.unit] = 1; save();
+      var f = pendingStart; pendingStart = null;
+      if (f) { f(); if (!$('#skip').hidden) goHome(); } else goHome();   /* 고른 범위에 문제가 없으면 처음 화면으로 */
+      return;
+    }
     if ((b = e.target.closest('[data-sksec]'))) {   /* 토막: 하나라도 남아 있으면 모두 빼고, 다 빠져 있으면 모두 되돌린다 */
       SECS.forEach(function (s) { if (s.key === b.dataset.sksec) q = qsOf(s); });
       setSkip(q, q.some(live));
@@ -1593,7 +1615,7 @@ html.wide #result.norev .r-r{display:none}
       if (S.self[k] && !progOf(S.unit).next) { $('#cheer').hidden = false; cheerSay('progAll'); }
       return;
     }
-    if ((b = e.target.closest('[data-pgsec]'))) startSec(b.dataset.pgsec);
+    if ((b = e.target.closest('[data-pgsec]'))) { var key = b.dataset.pgsec; beforeStart(function () { startSec(key); }); }
   });
 
   /* ── N일컷 ── 단원의 토막을 차례대로 N일 치로 나누고, 하루 분량을 「틀린 설명 고르기」로 한 줄도 빠짐없이 푼다. */
@@ -1683,12 +1705,16 @@ html.wide #result.norev .r-r{display:none}
     var b = e.target.closest('[data-plan]');
     if (b) {
       var n = +b.dataset.plan;
+      if (n && !S.rangeOk[S.unit]) {   /* 범위를 먼저 맞춰야 하루 분량이 그 범위로 나뉜다 */
+        beforeStart(function () { S.plan[S.unit] = { n: n, start: today(), done: planDays(S.unit, n).map(function () { return 0; }), at: [] }; save(); goHome(); });
+        return;
+      }
       if (n) S.plan[S.unit] = { n: n, start: today(), done: planDays(S.unit, n).map(function () { return 0; }), at: [] };
       else if (b.dataset.sure || planDayIdx(planOf(S.unit) || { done: [] }) === 0 || b.textContent === '다시 고르기') delete S.plan[S.unit];
       else { b.dataset.sure = '1'; b.textContent = '한 번 더 누르면 지워져요'; return; }     // 한 날이 있으면 한 번 더 묻는다
       save(); renderHome(); tone(700, 0.05, 'triangle', 0.06);
-    } else if (e.target.closest('#goPlan')) { var pl = planOf(S.unit); if (pl) startPlan(planDayIdx(pl)); }
-    else if (e.target.closest('#goReview')) startReview();
+    } else if (e.target.closest('#goPlan')) beforeStart(function () { var pl = planOf(S.unit); if (pl) startPlan(planDayIdx(pl)); });
+    else if (e.target.closest('#goReview')) beforeStart(startReview);
   });
 
   /* ── 키보드(노트북) ──
