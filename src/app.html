@@ -170,36 +170,29 @@ svg{display:block}
 .oxb svg{width:34px;height:34px}
 .oxb.x svg{color:var(--pen)} .oxb.o svg{color:var(--blue)}
 .oxb.go{background:var(--hl-green)}
-/* 노트에서 다시 보기(2026-12-02): 답한 뒤 그 문장이 나온 손글씨 단권화 조각. 카드가 커지고 문제 그림은 접는다(노트에 같은 그림이 있다) */
-.deck{transition:max-height .2s ease-out}
-#swipe.noted .deck{max-height:600px}
-.card.noted .fig{display:none}
-.card.noted.keepfig .fig{display:block;margin:2px 0 0}   /* 움직이는 그림은 노트와 함께 남긴다 */
-.card.noted.keepfig .fig svg{max-height:104px}
-.card.noted.keepfig .nv{min-height:140px}
-.card.noted .ref{font-size:17px;margin-top:4px}
-.card.noted .tx{margin:4px 0 0;padding:2px 0;font-size:23px}
-.card.noted .fb,.card.noted .why{font-size:19px}
-.nv{display:flex;flex-direction:column;min-height:0}
-.card .nv{flex:1;min-height:150px;margin-top:8px}
-.nv-h{display:flex;align-items:baseline;gap:8px;font-size:17px;color:var(--green)}
-.nv-z{margin-left:auto;font-size:16px;color:var(--blue);border-bottom:1px dashed var(--blue);padding:0 1px}
-.nv-v{flex:1;min-height:0;margin-top:4px;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;background:#fcfbf7;border:1.5px solid var(--ink);border-radius:6px 10px 7px 9px}
-.nv-p{position:relative;margin:0 auto}
-.nv-p img{display:block;width:100%;height:100%;-webkit-user-drag:none}
-.nv-r{position:absolute;box-sizing:border-box;border:2.4px solid var(--pen);border-radius:var(--sketch2);pointer-events:none;animation:write .3s .2s ease-out backwards}
-@media (hover:hover) and (pointer:fine){.nv-v{cursor:grab}}
-/* 틀린 설명 고르기: 한 장을 끝내면 줄 아래에 그 토막의 노트 */
-/* 틀린 설명 고르기: 노트는 스크롤하지 않아도 보이게 화면 아래(다음 장 단추 바로 위)에 붙는다. 끝까지 내리면 줄 아래 제자리로 돌아간다 */
-#note .nv{position:sticky;bottom:78px;z-index:3;margin:14px -4px 0;padding:8px 8px 6px;background:var(--card);border-radius:10px 10px 4px 4px;box-shadow:0 -9px 14px -10px rgba(18,23,24,.38);animation:sheet .26s ease-out}
-#note .nv-v{flex:none;height:240px}
-@keyframes sheet{from{transform:translateY(34px);opacity:0}}
-/* 넓은 화면에 그림이 있으면 노트는 왼쪽 칸 그림 아래, 줄은 오른쪽 칸 그대로 */
-html.wide #note.spotted.hasfig{grid-template-rows:auto auto 1fr;grid-auto-flow:row dense}
-html.wide #note.spotted.hasfig.hasref{grid-template-rows:auto auto auto 1fr}
-html.wide #note.spotted.hasfig > .rows{grid-row:span 2}
-html.wide #note.spotted.hasfig > .nv{grid-column:1;margin:12px 0 0;box-shadow:none}
-html.wide #note.spotted.hasfig > .fig svg{max-height:190px}   /* 그림을 줄여 노트 칸 자리를 낸다 */
+/* 노트에서 다시 보기(2026-12-02) → 팝업(2026-12-04 선생님 요청: 노트북에서 노트 칸을 스크롤해야 했다).
+   답한 뒤 그 문장이 나온 손글씨 노트 조각을 화면 가운데에 통째로(한눈에) 띄운다. 빨간 펜 상자는 그 줄. 글씨가 작으면 「크게 보기」로 키워 밀어 본다 */
+.npop{zoom:var(--z,1);position:fixed;inset:0;z-index:22;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:12px;background:rgba(18,23,24,.42);animation:npIn .18s ease-out}
+@keyframes npIn{from{opacity:0}}
+.np-card{box-sizing:border-box;display:flex;flex-direction:column;min-width:min(340px,100%);max-width:100%;max-height:100%;padding:12px 14px;background:var(--paper);border:2px solid var(--ink);border-radius:var(--sketch);box-shadow:4px 5px 0 rgba(18,23,24,.16)}
+.np-h{display:flex;align-items:baseline;gap:12px;font-size:20px;color:var(--green)}
+.np-h b{font-weight:400}
+.np-z{margin-left:auto;font-size:17px;color:var(--blue);border-bottom:1px dashed var(--blue);padding:0 1px}
+.np-x{font-size:18px;color:var(--gray);border-bottom:1px dashed var(--gray);padding:0 1px}
+.np-z[hidden] + .np-x{margin-left:auto}
+.np-m{margin-top:4px;font-size:19px;line-height:1.42}
+.np-m .fbm{display:block;color:var(--pen)}
+.np-m .why{font-size:18px;animation:none}
+.np-m .npch{display:block;margin-top:2px;font-size:18px;color:var(--blue)}
+.np-v{display:flex;box-sizing:content-box;min-height:0;margin-top:8px;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;background:#fcfbf7;border:1.5px solid var(--ink);border-radius:6px 10px 7px 9px}
+.np-p{position:relative;flex:none;margin:auto}
+.np-p img{display:block;width:100%;height:100%;-webkit-user-drag:none}
+.np-r{position:absolute;box-sizing:border-box;border:2.6px solid var(--pen);border-radius:var(--sketch2);pointer-events:none;animation:write .3s .25s ease-out backwards}
+.np-f{display:flex;justify-content:flex-end;margin-top:10px}
+.np-f .btn{min-width:150px}
+@media (hover:hover) and (pointer:fine){.np-v.zoomed{cursor:grab}}
+.npagain{display:block;margin-top:8px;font-size:17px;color:var(--blue);border-bottom:1px dashed var(--blue);padding:0 1px}
+#note .npagain{margin:12px 0 0 6px;font-size:19px}
 
 /* 결과 */
 .res-h{margin-top:10px;font-size:24px;color:var(--green)}
@@ -610,6 +603,15 @@ html.wide #result.norev .r-r{display:none}
   </div>
 </div>
 
+<div class="npop" id="npop" hidden>
+  <div class="np-card" role="dialog" aria-modal="true" aria-labelledby="npTitle">
+    <p class="np-h"><b id="npTitle">손글씨 노트</b><button class="np-z" id="npZ" type="button" hidden></button><button class="np-x" id="npX" type="button">닫기</button></p>
+    <div class="np-m" id="npM"></div>
+    <div class="np-v" id="npV"><div class="np-p" id="npP"></div></div>
+    <div class="np-f"><button class="btn pri" id="npGo" type="button">넘기기</button></div>
+  </div>
+</div>
+
 <div class="sheet" id="sheet" hidden>
   <img id="cardImg" alt="채점 결과 카드">
   <p id="sheetMsg">사진을 꾹 눌러 저장하면 스토리에 올릴 수 있어요.</p>
@@ -716,43 +718,51 @@ html.wide #result.norev .r-r{display:none}
     if (sp) lines.forEach(function (l) { var b = boxOf(l); if (b && b.i === sp.i) sp.boxes.push(b.b); });
     return sp;
   }
-  function spotHTML(sp) {
-    return '<div class="nv"><p class="nv-h"><span>손글씨 노트 ' + sp.page + '쪽</span><button class="nv-z" type="button" hidden></button></p>' +
-      '<div class="nv-v"><div class="nv-p"><img src="' + sp.src + '" alt="손글씨 노트 ' + sp.page + '쪽에서 이 문장이 나온 부분" draggable="false">' +
-      sp.boxes.map(function (b) { return '<i class="nv-r" style="left:' + b[0] + '%;top:' + b[1] + '%;width:' + b[2] + '%;height:' + b[3] + '%"></i>'; }).join('') +
-      '</div></div></div>';
+  /* 노트 팝업: 조각 전체가 화면에 들어오게 줄이거나 키워(읽히는 크기 cut z 의 1.25배까지) 가운데에 띄운다.
+     줄인 글씨가 읽히는 크기보다 많이 작으면(휴대폰에서 가로 카드 등) 「크게 보기」로 키워 밀어 본다. msg = 위에 보일 한두 줄, onGo = 「넘기기 · 다음 장」 */
+  var NP = null;
+  function notePop(sp, msg, goLabel, onGo) {
+    NP = { sp: sp, big: false, onGo: onGo };
+    $('#npTitle').textContent = '손글씨 노트 ' + sp.page + '쪽';
+    $('#npM').innerHTML = msg || ''; $('#npM').hidden = !msg;
+    $('#npP').innerHTML = '<img src="' + sp.src + '" alt="손글씨 노트 ' + sp.page + '쪽에서 이 문장이 나온 부분" draggable="false">' +
+      sp.boxes.map(function (b) { return '<i class="np-r" style="left:' + b[0] + '%;top:' + b[1] + '%;width:' + b[2] + '%;height:' + b[3] + '%"></i>'; }).join('');
+    $('img', $('#npP')).addEventListener('error', noteClose);   /* 그림을 못 받으면(오프라인 등) 조용히 닫는다 */
+    var go = $('#npGo'); go.textContent = goLabel || '닫기'; go.hidden = !onGo;
+    var ch = $('#cheer'), bub = $('#chBub'), say = !ch.hidden && !bub.hidden ? bub.textContent : '';
+    if (say) { $('#npM').insertAdjacentHTML('beforeend', '<span class="npch">' + esc('쌤 · ' + say) + '</span>'); $('#npM').hidden = false; }   /* 쌤 한마디는 팝업 안으로 옮긴다(뒤로 비치지 않게) */
+    ch.hidden = true;
+    $('#npop').hidden = false; npFit();
   }
-  /* 조각의 크기를 정하고 첫 자리가 보이게 옮긴다.
-     전기 · 별(A4 한 칸)은 칸 폭에 맞추고(너무 커지지 않게 1pt = 1.7px 까지), 동물 카드 · 태양계 쪽은 글자가 읽히는 크기(cut 의 화면 배율)로 키워 옆으로 밀어 본다.
-     full = 조각 전체를 칸 폭에 맞춰 보기(「전체 보기」 단추) */
-  function spotFit(box, sp, full) {
-    var v = $('.nv-v', box), p = $('.nv-p', box); if (!v || !p) return;
-    var vw = v.clientWidth, vh = v.clientHeight, big = sp.w * (sp.z || 1.7);
-    var pw = sp.z && !full ? Math.max(vw, big) : Math.min(vw, big), ph = pw * sp.h / sp.w;
+  function npFit() {
+    if (!NP || $('#npop').hidden) return;
+    var sp = NP.sp, card = $('#npop .np-card'), v = $('#npV'), p = $('#npP'), Z = ZOOM || 1;
+    v.style.width = v.style.height = '0px';
+    var cw = Math.min(innerWidth / Z - 24, 1180) - 28 - 4;                 /* 카드 안쪽 폭(창 여백 · 카드 여백 · 테두리 빼고) */
+    var ch = innerHeight / Z - 24 - card.offsetHeight - 2;                /* 머리 · 글 · 단추를 뺀 높이 */
+    var fitS = Math.min(cw / sp.w, ch / sp.h), readS = sp.z || 1.7;
+    var sc = NP.big ? Math.max(readS, fitS) : Math.min(fitS, readS * 1.25);
+    var pw = Math.round(sp.w * sc), ph = Math.round(sp.h * sc);
     p.style.width = pw + 'px'; p.style.height = ph + 'px';
-    var zb = $('.nv-z', box); zb.hidden = !(sp.z && big > vw + 8); zb.textContent = full ? '크게 보기' : '전체 보기';
+    v.style.width = Math.min(pw, cw) + 'px'; v.style.height = Math.min(ph, ch) + 'px';
+    v.classList.toggle('zoomed', NP.big);
+    var z = $('#npZ'); z.hidden = !(readS > fitS * 1.15); z.textContent = NP.big ? '한눈에 보기' : '크게 보기';
     var b = sp.boxes[0];
-    if (!b) { v.scrollLeft = 0; v.scrollTop = 0; return; }
-    var bl = b[0] / 100 * pw, bw = b[2] / 100 * pw;
-    v.scrollLeft = Math.max(0, bw > vw ? bl - 10 : bl + bw / 2 - vw / 2);
-    v.scrollTop = Math.max(0, b[1] / 100 * ph - vh * 0.3);
+    v.scrollLeft = NP.big && b ? Math.max(0, b[0] / 100 * pw - 10) : 0;
+    v.scrollTop = NP.big && b ? Math.max(0, b[1] / 100 * ph - v.clientHeight * 0.3) : 0;
   }
-  /* 노트 조각을 box 안에 붙인다. 그림을 못 받으면(오프라인 등) 조용히 뺀다 */
-  function spotShow(box, sp) {
-    box.insertAdjacentHTML('beforeend', spotHTML(sp));
-    var nv = box.lastElementChild; nv._sp = sp; spotFit(nv, sp, false);
-    $('img', nv).addEventListener('error', function () { nv.remove(); box.classList.remove('noted'); });
-    return nv;
-  }
+  function noteClose() { $('#npop').hidden = true; NP = null; }
+  function noteGo() { var f = NP && NP.onGo; noteClose(); if (f) f(); }
+  $('#npX').addEventListener('click', noteClose);
+  $('#npGo').addEventListener('click', noteGo);
+  $('#npZ').addEventListener('click', function () { if (NP) { NP.big = !NP.big; npFit(); } });
+  $('#npop').addEventListener('click', function (e) { if (e.target === $('#npop')) noteClose(); });   /* 바깥을 누르면 닫는다 */
+  window.addEventListener('resize', function () { setTimeout(npFit, 60); });
   function spotPreload(sp) { if (sp) { var im = new Image(); im.src = sp.src; } }
-  /* 「전체 보기 / 크게 보기」 · 마우스로 끌어서 노트 옮기기(손가락은 그냥 밀면 된다) */
-  document.addEventListener('click', function (e) {
-    var z = e.target.closest('.nv-z'); if (!z) return;
-    var nv = z.closest('.nv'); e.stopPropagation(); nv._full = !nv._full; spotFit(nv, nv._sp, nv._full);
-  });
+  /* 「크게 보기」일 때 마우스로 끌어서 노트 옮기기(손가락은 그냥 밀면 된다) */
   var pan = null;
   document.addEventListener('pointerdown', function (e) {
-    var v = e.target.closest && e.target.closest('.nv-v'); if (!v || e.pointerType !== 'mouse') return;
+    var v = e.target.closest && e.target.closest('.np-v.zoomed'); if (!v || e.pointerType !== 'mouse') return;
     pan = { v: v, x: e.clientX, y: e.clientY, l: v.scrollLeft, t: v.scrollTop }; e.preventDefault();
   });
   window.addEventListener('pointermove', function (e) { if (pan) { pan.v.scrollLeft = pan.l - (e.clientX - pan.x) / ZOOM; pan.v.scrollTop = pan.t - (e.clientY - pan.y) / ZOOM; } });
@@ -844,6 +854,7 @@ html.wide #result.norev .r-r{display:none}
     window.scrollTo(0, 0);
   }
   function goHome() {
+    noteClose();
     pendingStart = null;
     if (G && G.timer) clearInterval(G.timer);
     G = null; save(); renderHome(); show('home');
@@ -962,7 +973,7 @@ html.wide #result.norev .r-r{display:none}
         return '<button class="row" data-i="' + i + '"><span class="mk" data-k="' + (i + 1) + '">' + ICON.dot + '</span><span class="tx">' + lineHTML(r.line, r.wrong) + '</span></button>';
       }).join('') + '</div>';
     note.classList.toggle('hasfig', !!figHTML(p.sec));   /* 넓은 화면에서 그림을 왼쪽에 둔다 */
-    note.classList.toggle('hasref', !!p.sec.ref); note.classList.remove('spotted');
+    note.classList.toggle('hasref', !!p.sec.ref); note._np = null;
     note.classList.remove('in'); void note.offsetWidth; note.classList.add('in'); figAuto(note);
     sfx.flip(); updateCatch(); window.scrollTo(0, 0);
   }
@@ -988,22 +999,15 @@ html.wide #result.norev .r-r{display:none}
     $('#cHint').textContent = ''; figPlay($('#note'));
     /* 노트에서 다시 보기: 줄 아래에 이 토막의 노트 조각, 이번 장에서 틀린 설명이었던 줄마다 빨간 상자 */
     var sp = secSpot(p.sec, p.rows.filter(function (r) { return r.wrong; }).map(function (r) { return r.line; }));
-    if (sp) { $('#note').classList.add('spotted'); spotShow($('#note'), sp); catchSpot(); }
+    if (sp) {   /* 팝업으로 한눈에. 닫아도 줄 아래 「손글씨 노트 다시 보기」로 다시 연다 */
+      var note = $('#note'), g = G;
+      note.insertAdjacentHTML('beforeend', '<button class="npagain" data-npagain type="button">손글씨 노트 다시 보기</button>');
+      note._np = function () { notePop(sp, '이번 장에서 틀린 설명이었던 줄에 빨간 상자를 쳤어요.', $('#cNext').textContent, function () { $('#cNext').click(); }); };
+      setTimeout(function () { if (G === g && !$('#catch').hidden && G.pages[G.pi] === p && note._np) note._np(); }, clean ? 650 : 260);
+    }
     if (clean) cheerPop(p.missed ? 'pageOk' : 'pageGood', p.missed ? 0.6 : 0.4); else cheerPop('pageSkip', 0.8);
   }
-  /* 틀린 설명 고르기의 노트 칸: 다음 장 단추 바로 위에 붙이고, 스크롤 없이 다 보이는 높이로 맞춘다.
-     휴대폰은 화면 높이의 36%(170~300px), 넓은 화면에 그림이 있으면 왼쪽 칸 그림 아래 남은 높이(200~380px) */
-  function catchSpot() {
-    var note = $('#note'), nv = $('.nv', note); if (!nv || $('#catch').hidden) return;
-    var v = $('.nv-v', nv), fig = $('.fig', note), Z = ZOOM || 1;
-    var fh = $('#catch .foot').getBoundingClientRect().height / Z, H = innerHeight / Z, h;
-    nv.style.bottom = Math.round(fh) + 'px';
-    if (WIDE && fig && note.classList.contains('hasfig')) h = H - fh - ((fig.getBoundingClientRect().bottom + scrollY) / Z + 12 + v.offsetTop) - 10;
-    else h = H * 0.36;
-    v.style.height = Math.round(Math.max(WIDE ? 200 : 170, Math.min(WIDE ? 380 : 300, h))) + 'px';
-    spotFit(nv, nv._sp, nv._full);
-  }
-  window.addEventListener('resize', function () { setTimeout(catchSpot, 60); });   /* 창을 돌리거나 바꾸면(fit 이 배율을 고친 뒤) 다시 맞춘다 */
+  $('#note').addEventListener('click', function (e) { if (e.target.closest('[data-npagain]') && $('#note')._np) { e.stopPropagation(); $('#note')._np(); } });
   $('#note').addEventListener('click', function (e) {
     var b = e.target.closest('.row'); if (!b || !G || G.mode !== 'catch') return;
     var p = G.pages[G.pi], r = p.rows[+b.dataset.i]; if (p.done || r.state) return;
@@ -1085,7 +1089,6 @@ html.wide #result.norev .r-r{display:none}
     var line = G.pool[G.i++], wrong = Math.random() < 0.5 ? 1 + rand(line.alts.length - 1) : 0;
     G.card = { line: line, wrong: wrong, done: false, said: 0, spot: spotOf(line) };
     spotPreload(G.card.spot);   /* 문제를 읽는 동안 노트 조각을 받아 둔다 */
-    $('#swipe').classList.remove('noted');
     card.className = 'card' + (figHTML(line.sec) ? ' hasfig' : ''); card.style.cssText = '';
     card.innerHTML = '<p class="sec"><span class="hl-g">' + esc(line.sec.t) + '</span></p>' +
       (line.sec.ref ? '<p class="ref">' + esc(line.sec.ref) + '</p>' : '') + figHTML(line.sec) +
@@ -1100,12 +1103,12 @@ html.wide #result.norev .r-r{display:none}
     var fb = $('.fb', card); fb.hidden = false; fb.innerHTML = esc(msg) + whyHTML(c.line);
     card.style.transition = 'transform .15s'; card.style.transform = '';
     card.querySelectorAll('.st').forEach(function (s) { s.style.opacity = 0; });
-    if (c.spot) {   /* 노트에서 다시 보기: 카드를 키우고 문제 그림 대신 노트 조각 */
-      $('#swipe').classList.add('noted'); card.classList.remove('hasfig'); card.classList.add('noted');
-      if (!CALM && $('.fig svg.mv', card)) card.classList.add('keepfig');   /* 움직이는 그림은 노트 조각과 함께 보여 준다(멈춘 그림은 노트에 같은 그림이 있다) */
-      void $('#deck').offsetHeight; spotShow(card, c.spot);
-      setTimeout(function () { var nv = $('.nv', card); if (nv && G && G.card === c) spotFit(nv, c.spot, nv._full); }, 230);   /* 카드가 다 커진 뒤 자리를 다시 맞춘다 */
-    }
+    if (c.spot) {   /* 노트에서 다시 보기: 손글씨 노트 조각을 팝업으로 한눈에. 카드에는 「손글씨 노트 다시 보기」 */
+      var g = G, m = '<span class="fbm">' + esc(msg) + '</span>' + $('.tx', card).innerHTML + whyHTML(c.line);
+      $('.fb', card).insertAdjacentHTML('beforeend', '<button class="npagain" data-npagain type="button">손글씨 노트 다시 보기</button>');
+      card._np = function () { notePop(c.spot, m, '넘기기', cont); };
+      setTimeout(function () { if (G === g && G.card === c && c.done && !$('#oxGo').hidden && card._np) card._np(); }, 450);
+    } else card._np = null;
     figPlay(card);
   }
   function fly(dir) {
@@ -1209,6 +1212,7 @@ html.wide #result.norev .r-r{display:none}
   }
   /* 문제 하나 빼기(카드 · 학습 기록에서) */
   function skipLine(id) { S.skip[id] = 1; delete S.weak[id]; save(); }
+  card.addEventListener('click', function (e) { if (e.target.closest('[data-npagain]') && card._np) { e.stopPropagation(); card._np(); } });
   card.addEventListener('click', function (e) {
     var b = e.target.closest('[data-skip]'); if (!b || b.disabled) return;
     e.stopPropagation(); skipLine(b.dataset.skip); b.disabled = true; b.textContent = '뺐어요. 처음 화면 「시험 범위 맞추기」에서 되돌릴 수 있어요.';
@@ -1853,6 +1857,7 @@ html.wide #result.norev .r-r{display:none}
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     var k = e.key, stop = function () { e.preventDefault(); };
     if (!$('#news').hidden) { if (k === 'Enter' || k === 'Escape' || k === ' ') { stop(); $('#news').hidden = true; } return; }
+    if (NP) { if (k === 'Escape') { stop(); noteClose(); } else if (k === 'Enter' || k === ' ') { stop(); noteGo(); } return; }
     if (!$('#sheet').hidden) { if (k === 'Escape') { stop(); $('#sheet').hidden = true; } return; }
     if (!$('#log').hidden || !$('#skip').hidden || !$('#prog').hidden) { if (k === 'Escape') { stop(); goHome(); } return; }
     if (G && G.mode === 'swipe') {
@@ -1940,7 +1945,7 @@ html.wide #result.norev .r-r{display:none}
   /* 틀린 설명 고르기: 아래 단추 위에 잠깐 나왔다 들어간다 */
   function cheerPop(k, chance) {
     if (Math.random() > chance) return;
-    var el = $('#cheer'); el.hidden = false; el.classList.add('up'); el.classList.toggle('hi', !!$('#note .nv'));
+    var el = $('#cheer'); el.hidden = false; el.classList.add('up'); el.classList.remove('hi');
     cheerSay(k, null, 2800);
   }
   var dayKey = function (t) { var d = new Date(t); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
