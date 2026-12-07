@@ -561,10 +561,10 @@ html.wide #result.norev .r-r{display:none}
 
   <section class="scr" id="skip" hidden>
     <div class="bar"><button class="back" data-home>← 처음으로</button><span class="mid"></span><span class="num"></span></div>
-    <p class="res-h"><span class="hl-g">시험 범위 맞추기</span></p>
+    <p class="res-h"><span class="hl-g">공부할 범위 고르기</span></p>
     <p class="lg-sub" id="skSub"></p>
-    <p class="sk-start" id="skStart" hidden>시작하기 전에 한 번만 맞춰요. 우리 학교 시험 범위가 아닌 곳은 체크를 풀고, 모두 시험 범위라면 그대로 아래 「이 범위로 시작하기」를 누르세요.</p>
-    <p class="lg-help">우리 학교 시험 범위에 없는 토막은 체크를 풀어요. 토막 이름을 누르면 문장을 하나씩 뺄 수도 있어요. 뺀 문제는 틀린 설명 고르기 · OX퀴즈 · 전부 풀기 · N일컷에 나오지 않아요.</p>
+    <p class="sk-start" id="skStart" hidden>시작하기 전에 한 번만 골라요. 아직 안 배운 곳은 체크를 풀고, 다 배웠다면 그대로 아래 「이 범위로 시작하기」를 누르세요.</p>
+    <p class="lg-help">아직 안 배운 토막은 체크를 풀어요. 토막 이름을 누르면 문장을 하나씩 뺄 수도 있어요. 뺀 문제는 틀린 설명 고르기 · OX퀴즈 · 전부 풀기 · N일컷에 나오지 않아요.</p>
     <div id="skList"></div>
     <p class="lg-note">뺀 문제는 이 기기의 이 브라우저에만 저장돼요. 문제를 뺀 범위에서 푼 스피드 OX퀴즈 점수는 랭킹에 올라가지 않아요.</p>
     <button class="again" id="skReset" hidden></button>
@@ -580,7 +580,7 @@ html.wide #result.norev .r-r{display:none}
     <p class="pg-key" id="pgKey"></p>
     <p class="lg-help">토막 이름을 누르면 그 토막만 풀어요. 문제를 풀면 상태가 저절로 바뀌어요. 노트를 덮고 그 토막을 말로 설명할 수 있으면 「설명 가능」에 스스로 체크해요.</p>
     <div id="pgList"></div>
-    <p class="lg-note">점검표는 이 기기의 이 브라우저에만 저장돼요. 「시험 범위 맞추기」로 뺀 문제는 세지 않아요.</p>
+    <p class="lg-note">점검표는 이 기기의 이 브라우저에만 저장돼요. 「공부할 범위 고르기」에서 뺀 문제는 세지 않아요.</p>
   </section>
 
   <section class="scr" id="rank" hidden>
@@ -885,7 +885,7 @@ html.wide #result.norev .r-r{display:none}
     $('#bestSwipe').textContent = bs ? '최고 ' + bs.score + '문제' : '';
     var ar = allRunHere(); $('#allInfo').textContent = ar ? '이어 풀기 ' + ar.pos + ' / ' + ar.ids.length : ''; $('#allNew').hidden = !ar;
     var sk = LINES.filter(function (l) { return l.sec.unit === S.unit && !live(l); }).length;
-    $('#goSkip').textContent = sk ? '시험 범위 맞추기 · 뺀 문제 ' + sk + '개' : '우리 학교 시험 범위에 없는 문제 빼기';
+    $('#goSkip').textContent = sk ? '공부할 범위 고르기 · 뺀 문제 ' + sk + '개' : '안 배운 문제 빼기';
     var w = LINES.filter(inCh(S.ch)).filter(function (l) { return S.weak[l.id] && live(l); }).length, b = $('#goWeak');
     b.hidden = !w; b.textContent = '헷갈린 설명 ' + w + '개만 다시 보기';
     $('#snd').textContent = S.sound ? '소리 켜짐' : '소리 꺼짐';
@@ -1144,7 +1144,7 @@ html.wide #result.norev .r-r{display:none}
       G.combo = 0; S.weak[c.line.id] = 1; G.review.push({ line: c.line, wrong: c.wrong });
       sfx.bad(); buzz([20, 40, 20]);
       pause(G, true); card.classList.add('bad', 'shake'); showFix(c, c.wrong ? '틀린 문장이었어요.' : '맞는 문장이에요.');
-      $('.fb', card).insertAdjacentHTML('beforeend', '<button class="skipq" data-skip="' + c.line.id + '">시험 범위가 아니면 빼기</button>');
+      $('.fb', card).insertAdjacentHTML('beforeend', '<button class="skipq" data-skip="' + c.line.id + '">안 배웠으면 빼기</button>');
       if (c.wrong) sfx.scratch();
       setWait(true);
     }
@@ -1215,7 +1215,7 @@ html.wide #result.norev .r-r{display:none}
   card.addEventListener('click', function (e) { if (e.target.closest('[data-npagain]') && card._np) { e.stopPropagation(); card._np(); } });
   card.addEventListener('click', function (e) {
     var b = e.target.closest('[data-skip]'); if (!b || b.disabled) return;
-    e.stopPropagation(); skipLine(b.dataset.skip); b.disabled = true; b.textContent = '뺐어요. 처음 화면 「시험 범위 맞추기」에서 되돌릴 수 있어요.';
+    e.stopPropagation(); skipLine(b.dataset.skip); b.disabled = true; b.textContent = '뺐어요. 처음 화면 「공부할 범위 고르기」에서 되돌릴 수 있어요.';
   });
   $('#sayO').addEventListener('click', function () { answer(true); });
   $('#sayX').addEventListener('click', function () { answer(false); });
@@ -1293,7 +1293,7 @@ html.wide #result.norev .r-r{display:none}
     return 0;
   }
   var itemHTML = function (l, wrong, canSkip) { return '<p>' + (wrong && l.alts[wrong] ? lineHTML(l, wrong, true) : lineHTML(l, 0, false, true)) + whyHTML(l) +
-    (canSkip ? '<button class="skipq" data-skip="' + l.id + '">시험 범위가 아니면 빼기</button>' : '') + '</p>'; };
+    (canSkip ? '<button class="skipq" data-skip="' + l.id + '">안 배웠으면 빼기</button>' : '') + '</p>'; };
   function renderLog() {
     var weak = Object.keys(S.weak).map(function (id) { return LINE_BY_ID[id]; }).filter(function (l) { return l && live(l); });
     var log = S.log.slice().reverse();
@@ -1323,7 +1323,7 @@ html.wide #result.norev .r-r{display:none}
     var b = e.target.closest('[data-relearn]');
     if (b) { S.unit = b.dataset.relearn; S.ch = 'all'; save(); beforeStart(function () { startCatch(true); }); return; }
     var sq = e.target.closest('[data-skip]');
-    if (sq) { skipLine(sq.dataset.skip); renderLog(); toast('뺐어요. 처음 화면 「시험 범위 맞추기」에서 되돌릴 수 있어요.'); return; }
+    if (sq) { skipLine(sq.dataset.skip); renderLog(); toast('뺐어요. 처음 화면 「공부할 범위 고르기」에서 되돌릴 수 있어요.'); return; }
     var c = e.target.closest('#lgClear'); if (!c) return;
     if (!c.dataset.arm) { c.dataset.arm = '1'; c.textContent = '한 번 더 누르면 기록 · 다시 볼 설명 · 점검표가 모두 지워져요'; return; }
     S.log = []; S.weak = {}; S.tried = {}; S.self = {}; save(); renderLog(); toast('이 기기의 학습 기록을 지웠어요.');
