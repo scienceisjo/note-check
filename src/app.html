@@ -245,6 +245,13 @@ svg{display:block}
 .news-card li{position:relative;padding:5px 0 5px 20px;font-size:21px;line-height:1.42}
 .news-card li::before{content:'';position:absolute;left:5px;top:18px;width:6px;height:6px;border-radius:50%;background:var(--ink)}
 .news-card .btn{display:block;margin-left:auto}
+/* 2026-12-07 PDF 받기 전 안내(#getGate) — 알림 카드와 같은 틀 */
+#getGate h2{margin-top:2px;font-size:29px;line-height:1.3;color:var(--green)}
+#getGate ol{margin:10px 0 14px;padding:0;list-style:none;counter-reset:gg}
+#getGate li{counter-increment:gg;display:grid;grid-template-columns:24px minmax(0,1fr);gap:4px;padding:6px 0;font-size:21px;line-height:1.42;border-bottom:1.5px dashed var(--grid)}
+#getGate li::before{content:counter(gg);position:static;width:auto;height:auto;background:none;border-radius:0;color:var(--pen)}
+#getGate .gg-f{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#getGate a.btn{color:inherit;text-decoration:none}
 .toast{zoom:var(--z,1);position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;box-sizing:border-box;width:max-content;max-width:88%;padding:9px 16px 10px;font-size:19px;line-height:1.35;color:var(--paper);background:var(--ink);border-radius:12px;-webkit-user-select:text;user-select:text;word-break:break-all}
 /* 학자 기록 깨기 · 결과 화면 덧붙임 */
 .mode .rival{color:var(--pen);font-size:18px}
@@ -600,6 +607,19 @@ html.wide #result.norev .r-r{display:none}
     <h2 id="newsT"><span class="hl-g"></span></h2>
     <ul id="newsL"></ul>
     <button class="btn pri" id="newsOk">확인했어요</button>
+  </div>
+</div>
+
+<div class="news" id="getGate" hidden>
+  <div class="news-card" role="dialog" aria-modal="true" aria-labelledby="ggT">
+    <p class="news-d" id="ggD">PDF 받기 전에</p>
+    <h2 id="ggT"><span class="hl-g">이 노트가 전부는 아니에요</span></h2>
+    <ol>
+      <li><span>교과서 단원을 한 권으로 줄인 노트라서 빠진 내용도 있어요.</span></li>
+      <li><span>이것만 보고 공부하면 안 돼요. 교과서와 수업 학습지를 같이 보세요.</span></li>
+      <li><span>빠진 내용이나 헷갈린 것은 노트 여백에 직접 써 넣으세요.</span></li>
+    </ol>
+    <div class="gg-f"><button class="btn quiet" id="ggX" type="button">닫기</button><a class="btn pri" id="ggGo" target="_blank" rel="noopener">알겠어요, 받을게요</a></div>
   </div>
 </div>
 
@@ -1856,6 +1876,7 @@ html.wide #result.norev .r-r{display:none}
   document.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     var k = e.key, stop = function () { e.preventDefault(); };
+    if (!$('#getGate').hidden) { if (k === 'Escape') { stop(); $('#getGate').hidden = true; } return; }
     if (!$('#news').hidden) { if (k === 'Enter' || k === 'Escape' || k === ' ') { stop(); $('#news').hidden = true; } return; }
     if (NP) { if (k === 'Escape') { stop(); noteClose(); } else if (k === 'Enter' || k === ' ') { stop(); noteGo(); } return; }
     if (!$('#sheet').hidden) { if (k === 'Escape') { stop(); $('#sheet').hidden = true; } return; }
@@ -1986,6 +2007,18 @@ html.wide #result.norev .r-r{display:none}
   $('#newsOk').addEventListener('click', function () { $('#news').hidden = true; setTimeout(cheerHello, 500); });
   $('#news').addEventListener('click', function (e) { if (e.target === this) { this.hidden = true; setTimeout(cheerHello, 500); } });
   $('#newsBtn').addEventListener('click', showNews);
+  /* ── PDF 받기 전 안내 ── 2026-12-07 「손글씨 단권화 PDF 받기」를 누를 때마다 먼저 뜬다.
+     이 노트가 전부가 아님 · 교과서와 학습지 같이 · 빠진 건 직접 써 넣기. 「알겠어요, 받을게요」가 진짜 PDF 링크. */
+  $('#getNote').addEventListener('click', function (e) {
+    e.preventDefault();
+    var go = $('#ggGo'), dl = this;
+    go.href = dl.href; go.setAttribute('download', dl.getAttribute('download') || '');
+    $('#ggD').textContent = unit().name + ' 손글씨 단권화 PDF 받기 전에';
+    $('#getGate').hidden = false; go.focus();
+  });
+  $('#ggGo').addEventListener('click', function () { setTimeout(function () { $('#getGate').hidden = true; }, 0); });
+  $('#ggX').addEventListener('click', function () { $('#getGate').hidden = true; });
+  $('#getGate').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
   if (S.news !== NEWS.id) {
     if (!S.news || S.news < (NEWS.resetId || NEWS.id)) (NEWS.reset || []).forEach(function (id) { delete S.weak[id]; });   /* 바뀐 문제에 옛 「헷갈린 설명」 표시가 남지 않게(그 판을 아직 못 받은 기기만) */
     S.news = NEWS.id; save(); renderHome(); showNews();
