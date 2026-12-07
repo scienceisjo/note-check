@@ -83,7 +83,7 @@ Object.assign(FIGS, {
 
   /* 들숨과 날숨 — 멈춰 있을 때는 숨을 내쉰 모습. 답이 나오면 갈비뼈·가로막·허파가 들숨과 날숨을 오간다 */
   breath:
-    '<svg class="mv" viewBox="0 0 320 190" role="img" aria-label="갈비뼈와 가로막에 둘러싸인 허파">' +
+    '<svg class="mv" viewBox="0 0 320 190" role="img" aria-label="갈비뼈와 가로막에 둘러싸인 폐">' +
     '<path d="M155.200 33V72M164.800 33V72M160 67l-20.800 17.500M160 67l20.800 17.500" fill="none" stroke="#345f8b" stroke-width="2" stroke-linecap="round"/>' +
     '<path fill="#f7d5cb" stroke="#a44c44" stroke-width="2" stroke-linejoin="round" d="M168 70C193.600 70 214.400 105.200 212.800 126C172.800 95.600 166.400 108.400 168 70Z">' +
     figBreath('M168 70C193.600 70 214.400 105.200 212.800 126C172.800 95.600 166.400 108.400 168 70Z', 'M168 70C212.800 70 233.600 105.200 232 143.600C172.800 148.400 166.400 108.400 168 70Z') + '</path>' +
@@ -109,14 +109,14 @@ Object.assign(FIGS, {
 
   /* 온몸순환과 허파순환 — 노트의 길 그림과 같은 자리. 답이 나오면 혈액 점이 돌고 혈관 이름이 보인다 */
   circ:
-    '<svg class="mv" viewBox="0 0 320 212" role="img" aria-label="심장의 네 방과 허파 모세혈관, 온몸 모세혈관을 잇는 혈액의 길">' +
+    '<svg class="mv" viewBox="0 0 320 212" role="img" aria-label="심장의 네 방과 폐의 모세혈관, 온몸의 모세혈관을 잇는 혈액의 길">' +
     '<path d="M112 173H14V83H30M59 96V110M88 123H100V33H112" fill="none" stroke="#345f8b" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>' +
     '<path d="M208 33H261V70M261 96V110M261 136V173H208" fill="none" stroke="#c0473a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>' +
     '<g stroke="#345f8b" stroke-width="1.6" fill="#e3eef6"><rect x="30" y="70" width="58" height="26" rx="3"/><rect x="30" y="110" width="58" height="26" rx="3"/></g>' +
     '<g stroke="#c0473a" stroke-width="1.6" fill="#fbe5dc"><rect x="232" y="70" width="58" height="26" rx="3"/><rect x="232" y="110" width="58" height="26" rx="3"/></g>' +
     '<g stroke="#3f7a62" stroke-width="1.6" fill="#e8f3ee"><rect x="112" y="20" width="96" height="26" rx="3"/><rect x="112" y="160" width="96" height="26" rx="3"/></g>' +
     '<g font-size="14.500" text-anchor="middle" fill="#121718"><text x="59" y="88">우심방</text><text x="59" y="128">우심실</text><text x="261" y="88">좌심방</text><text x="261" y="128">좌심실</text>' +
-    '<text x="160" y="38">허파 모세혈관</text><text x="160" y="178">온몸 모세혈관</text></g>' +
+    '<text x="160" y="38">폐의 모세혈관</text><text x="160" y="178">온몸의 모세혈관</text></g>' +
     '<text class="ts" x="160" y="80" text-anchor="middle">허파순환</text>' +
     '<text class="ts" x="160" y="134" text-anchor="middle">온몸순환</text>' +
     '<text x="160" y="207" text-anchor="middle" font-size="13" fill="#465154">파랑: 산소가 적은 혈액 · 빨강: 산소가 많은 혈액</text>' +

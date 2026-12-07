@@ -97,7 +97,7 @@ Object.assign(FIGS, {
 
   /* 네 기관계와 세포호흡 — 기관 그림과 세포, 그리고 그 사이를 잇는 빈 화살표. 기관계 이름 · 물질 이름은 적지 않는다 */
   systems4:
-    '<svg viewBox="0 0 320 196" role="img" aria-label="가운데 심장, 왼쪽 위 허파, 오른쪽 위 위와 작은창자, 오른쪽 아래 콩팥과 방광, 아래 가운데 조직세포가 있고, 심장과 다른 기관·세포가 화살표로 이어져 있다.">' +
+    '<svg viewBox="0 0 320 196" role="img" aria-label="가운데 심장, 왼쪽 위 폐, 오른쪽 위 위와 작은창자, 오른쪽 아래 콩팥과 방광, 아래 가운데 세포가 있고, 심장과 다른 기관·세포가 화살표로 이어져 있다.">' +
     /* 화살표: 허파 ↔ 심장, 위·작은창자 → 심장, 심장 ↔ 세포, 심장 → 콩팥 */
     '<g fill="none" stroke="#8b9698" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
     '<path d="M100 54L134 76M134 76l-9-1M134 76l-3-8M100 54l9 1M100 54l3 8"/>' +
@@ -118,12 +118,12 @@ Object.assign(FIGS, {
     '<path d="M268 124c10-2 14 12 8 20c-4 5-10 3-10-2c0-4 4-6 2-10c-2-4-4-7 0-8z" fill="#e8b4a4" stroke="#a44c44" stroke-width="1.6"/>' +
     '<path d="M236 140q8 14 14 22M268 140q-8 14-14 22" fill="none" stroke="#c49a3c" stroke-width="1.8"/>' +
     '<ellipse cx="252" cy="168" rx="11" ry="8" fill="#f5e6b8" stroke="#a8821c" stroke-width="1.6"/>' +
-    /* 조직세포 */
+    /* 세포 */
     '<ellipse cx="160" cy="166" rx="40" ry="22" fill="#e8f3ee" stroke="#3f7a62" stroke-width="2"/>' +
     '<circle cx="146" cy="164" r="8" fill="#cfe3d6" stroke="#3f7a62" stroke-width="1.4"/>' +
     '<path d="M168 166c0-6 18-6 18 0s-18 6-18 0z" fill="#f7d5cb" stroke="#a44c44" stroke-width="1.2"/>' +
     '<path d="M171 166q2-3 4 0t4 0t4 0" fill="none" stroke="#a44c44" stroke-width="1"/>' +
-    '<text class="ts" x="114" y="172" text-anchor="end">조직세포</text>' +
+    '<text class="ts" x="114" y="172" text-anchor="end">세포</text>' +
     '</svg>',
 
   /* 등급으로 거리 판단하기 — 지구를 둘러싼 10 pc 원과 별 세 개. 별마다 m · M 은 적지 않는다 */
