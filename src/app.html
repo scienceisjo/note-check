@@ -568,7 +568,7 @@ html.wide #result.norev .r-r{display:none}
     <div id="skList"></div>
     <p class="lg-note">뺀 문제는 이 기기의 이 브라우저에만 저장돼요. 문제를 뺀 범위에서 푼 스피드 OX퀴즈 점수는 랭킹에 올라가지 않아요.</p>
     <button class="again" id="skReset" hidden></button>
-    <div class="sk-go"><button class="btn pri" id="skGo">다 맞췄어요</button></div>
+    <div class="sk-go"><button class="btn pri" id="skGo">다 골랐어요</button></div>
   </section>
 
   <section class="scr" id="prog" hidden>
@@ -1350,7 +1350,7 @@ html.wide #result.norev .r-r{display:none}
     $('#skSub').textContent = u.name + ' · ' + (off ? '뺀 문제 ' + off + '개, 남은 문제 ' + (tot - off) + '개' : '뺀 문제 없음, ' + tot + '문제');
     $('#skList').innerHTML = h;
     var r = $('#skReset'); r.hidden = !off; r.dataset.arm = ''; r.textContent = '이 단원의 뺀 문제 모두 되돌리기';
-    $('#skStart').hidden = !pendingStart; $('#skGo').textContent = pendingStart ? '이 범위로 시작하기' : '다 맞췄어요';
+    $('#skStart').hidden = !pendingStart; $('#skGo').textContent = pendingStart ? '이 범위로 시작하기' : '다 골랐어요';
   }
   /* 시험 범위 먼저: 단원에서 처음 놀이를 시작하면 이 화면을 먼저 열고, 「이 범위로 시작하기」를 누르면 고른 놀이를 이어서 시작한다. */
   var pendingStart = null;
@@ -1681,7 +1681,7 @@ html.wide #result.norev .r-r{display:none}
       '<div class="pg-m">통과한 토막<em>' + pr.done + ' / ' + T + (pr.weak ? ' · 다시 볼 설명 ' + pr.weak + '개' : '') + '</em>' + meter(T ? pr.done / T : 0) + '</div>' +
       '<div class="pg-m">설명 가능(스스로 체크)<em>' + pr.self + ' / ' + T + '</em>' + meter(T ? pr.self / T : 0) + '</div>';
     var h = '';
-    if (T && !nx) h = '<div class="plan-card"><b>이 단원 점검 끝</b><span>모든 토막을 통과하고 스스로 점검까지 마쳤어요. 시험 전에 스피드 OX퀴즈로 한 번 더 훑어보세요.</span></div>';
+    if (T && !nx) h = '<div class="plan-card"><b>이 단원 점검 끝</b><span>모든 토막을 통과하고 스스로 점검까지 마쳤어요. 며칠 뒤에 스피드 OX퀴즈로 한 번 더 훑어보세요.</span></div>';
     else if (nx) {
       var st = nx.st;
       var msg = st.st === 'weak' ? '다시 볼 설명이 ' + st.weak + '개 남아 있어요. 틀렸던 설명부터 다시 풀어요.' :
@@ -1904,13 +1904,13 @@ html.wide #result.norev .r-r{display:none}
   var CHEER = {
     hi: ['왔나, 자네. 틀린 설명 하나만 찾아도 오늘 공부는 시작된 걸세.'],
     back: ['다시 왔군, 자네. 오늘은 어느 파트부터 보겠나?', '어서 오게. 오늘도 한 판 하고 가세.'],
-    streak: ['{d}일째 하고 있군, 자네. 이 꾸준함이 시험 날 힘이 되네.'],
+    streak: ['{d}일째 하고 있군, 자네. 이 꾸준함이 결국 힘이 되네.'],
     streakY: ['어제까지 {d}일 연속 했군. 오늘도 이어 가세.'],
     today: ['오늘 벌써 {n}판 했군. 한 판만 더 하고 쉬게.'],
     weak: ['다시 볼 설명이 {w}개 남았네. 「내 학습 기록」에서 하나씩 털어 보게.'],
     tap: ['틀린 걸 찾아내는 눈, 그게 실력일세.', '모르는 걸 알게 되는 순간이 제일 남는 공부라네.', '하루 한 판이면 충분하네. 대신 매일 하게.',
       '어제 틀린 건 오늘 다시 보면 자네 것이 되네.', '빨리 푸는 것보다 정확하게 읽는 게 먼저일세.', '자네 지금 잘하고 있네. 이대로만 가세.',
-      '헷갈린 건 부끄러운 게 아닐세. 다시 보면 되네.', '시험은 결국 많이 본 사람이 이기네.'],
+      '헷갈린 건 부끄러운 게 아닐세. 다시 보면 되네.', '결국 많이 본 사람이 오래 기억하네.'],
     perfect: ['완벽하네! 다른 파트도 한번 가 보게.', '하나도 안 놓쳤군. 이 기분 기억해 두게.'],
     review: ['틀린 {k}개는 「내 학습 기록」에 남겨 뒀네. 내일 다시 보세.', '헷갈린 {k}개만 다시 보면 되네. 거의 다 왔어.'],
     best: ['내 최고 기록을 넘었군! 축하하네, 자네.'],
@@ -1922,7 +1922,7 @@ html.wide #result.norev .r-r{display:none}
     progStart: ['한 토막씩 차례로 가 보세. 첫 토막은 「{t}」일세.'],
     prog: ['통과한 토막이 {k}개일세. 다음은 「{t}」 차례네.', '{k}토막 통과했군. 「{t}」만 넘으면 또 한 칸일세.'],
     progSelf: ['다 통과했군. 이제 노트를 덮고 말로 설명해 보게. 말로 되면 진짜 아는 걸세.'],
-    progAll: ['이 단원을 다 점검했군, 자네. 시험 전에 스피드 OX퀴즈로 한 번 더 굳히게.']
+    progAll: ['이 단원을 다 점검했군, 자네. 며칠 뒤에 스피드 OX퀴즈로 한 번 더 굳히게.']
   };
   var chScr = 'home', chT = 0, chLast = {}, chHi = false;
   var CH_STAY = { home: 1, result: 1, log: 1 };
